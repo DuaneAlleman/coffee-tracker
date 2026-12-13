@@ -1972,7 +1972,7 @@
           </div>
           <div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-muted);">Today's Caffeine (Apple Health)</span>
+              <span id="caffeine-overview-kicker" style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-muted);">Latest Caffeine (Apple Health)</span>
               <span id="caffeine-today-badge" class="meta-chip" style="background:var(--accent-gold-bg);color:var(--accent-gold);">0 mg · 0 shots</span>
               <span id="caffeine-target-label" style="font-size:0.74rem;color:var(--text-muted);">0% of 1,500 mg daily target</span>
             </div>
@@ -1990,29 +1990,11 @@
         </button>
       </div>
 
-      <div class="caffeine-bento-grid">
-        <div class="caffeine-bento-box">
-          <div class="caffeine-avg-label">Last 7 Days Avg</div>
-          <div id="caffeine-7d-val" class="caffeine-avg-val">—</div>
-          <div id="caffeine-7d-sub" class="caffeine-avg-sub">0 logged days</div>
-        </div>
-
-        <div class="caffeine-bento-box">
-          <div class="caffeine-avg-label">Last 30 Days Avg</div>
-          <div id="caffeine-30d-val" class="caffeine-avg-val">—</div>
-          <div id="caffeine-30d-sub" class="caffeine-avg-sub">0 logged days</div>
-        </div>
-
-        <div class="caffeine-bento-box">
-          <div class="caffeine-avg-label">14-Day Intake Trend</div>
-          <svg id="caffeine-14d-spark" width="100%" height="34" viewBox="0 0 140 34" preserveAspectRatio="none" style="margin-top:4px;"></svg>
-          <div id="caffeine-14d-sub" class="caffeine-avg-sub">Peak: —</div>
-        </div>
-
-        <div class="caffeine-bento-box caffeine-bento-strip-box">
-          <div class="caffeine-avg-label" style="margin-bottom:6px;">Recent 5 Days</div>
-          <div id="caffeine-days-strip" class="caffeine-days-strip"></div>
-        </div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="caffeine-mini-avg-hint" style="font-size:0.76rem;color:var(--text-secondary);">7d & 30d averages · 14d trend</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="showAppPage('caffeine')" style="font-weight:700;">
+          Full Caffeine Dashboard →
+        </button>
       </div>
     </section>
 
@@ -2138,6 +2120,49 @@
       <button type="button" class="btn btn-espresso" onclick="openEntryModal()">+ Log New Bag</button>
     </section>
       </div><!-- /#page-bags -->
+
+    <div id="page-caffeine" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="showAppPage('overview')">← Back to Overview</button>
+        <span class="section-kicker">Apple Health Caffeine Dashboard</span>
+      </div>
+
+      <section class="caffeine-banner caffeine-bento" aria-label="Full Apple Health Caffeine Dashboard">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div>
+            <div class="section-kicker">Apple Health Intake History</div>
+            <div id="caffeine-dash-latest-line" style="font-size:0.95rem;font-weight:800;margin-top:2px;">Latest Synced Intake</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="logQuickEspressoShot()" title="Log +1 Espresso (4 oz / 250 mg) for today">
+            +1 Espresso (4 oz / 250mg)
+          </button>
+        </div>
+        <div class="caffeine-bento-grid">
+        <div class="caffeine-bento-box">
+          <div class="caffeine-avg-label">Last 7 Days Avg</div>
+          <div id="caffeine-7d-val" class="caffeine-avg-val">—</div>
+          <div id="caffeine-7d-sub" class="caffeine-avg-sub">0 logged days</div>
+        </div>
+
+        <div class="caffeine-bento-box">
+          <div class="caffeine-avg-label">Last 30 Days Avg</div>
+          <div id="caffeine-30d-val" class="caffeine-avg-val">—</div>
+          <div id="caffeine-30d-sub" class="caffeine-avg-sub">0 logged days</div>
+        </div>
+
+        <div class="caffeine-bento-box">
+          <div class="caffeine-avg-label">14-Day Intake Trend</div>
+          <svg id="caffeine-14d-spark" width="100%" height="34" viewBox="0 0 140 34" preserveAspectRatio="none" style="margin-top:4px;"></svg>
+          <div id="caffeine-14d-sub" class="caffeine-avg-sub">Peak: —</div>
+        </div>
+
+        <div class="caffeine-bento-box caffeine-bento-strip-box">
+          <div class="caffeine-avg-label" style="margin-bottom:6px;">Recent 5 Days</div>
+          <div id="caffeine-days-strip" class="caffeine-days-strip"></div>
+        </div>
+      </div>
+      </section>
+    </div><!-- /#page-caffeine -->
   </main>
 
   <!-- Add / Edit Coffee Bag Modal -->
@@ -3216,6 +3241,65 @@
       }
     }
 
+
+    function applyLatestCaffeineFallback() {
+      if (!Array.isArray(caffeineLogs) || !caffeineLogs.length) return;
+      const todayIso = typeof getTodayIsoLocal === 'function' ? getTodayIsoLocal() : '';
+      const validLogs = caffeineLogs
+        .filter(item => item && item.date && Number(item.mg) > 0)
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      if (!validLogs.length) return;
+
+      const todayEntry = validLogs.find(item => item.date === todayIso);
+      const latest = todayEntry || validLogs[0];
+      const isToday = latest.date === todayIso;
+
+      let dateBadgeText = latest.date;
+      if (isToday) {
+        dateBadgeText = 'TODAY';
+      } else if (todayIso) {
+        const tParts = todayIso.split('-').map(Number);
+        const lParts = latest.date.split('-').map(Number);
+        const tUtc = Date.UTC(tParts[0], tParts[1] - 1, tParts[2]);
+        const lUtc = Date.UTC(lParts[0], lParts[1] - 1, lParts[2]);
+        const diffDays = Math.round((tUtc - lUtc) / 86400000);
+        const shortDate = `${lParts[1]}/${lParts[2]}`;
+        dateBadgeText = diffDays === 1 ? `YESTERDAY · ${shortDate}` : shortDate;
+      }
+
+      const kickerEl = document.getElementById('caffeine-overview-kicker');
+      if (kickerEl) {
+        kickerEl.textContent = isToday
+          ? "Today's Caffeine (Apple Health)"
+          : `Latest Caffeine (${dateBadgeText})`;
+      }
+
+      const dashLine = document.getElementById('caffeine-dash-latest-line');
+      const mg = Math.round(Number(latest.mg) || 0);
+      const shots = Number(latest.shots) || Math.round((mg / 250) * 10) / 10;
+      if (dashLine) {
+        dashLine.textContent = `${dateBadgeText}: ${shots} × 4oz espressos (${mg.toLocaleString()} mg)`;
+      }
+
+      if (!isToday) {
+        const badgeEl = document.getElementById('caffeine-today-badge');
+        const targetLbl = document.getElementById('caffeine-target-label');
+        const targetFill = document.getElementById('caffeine-target-fill');
+        const subEl = document.getElementById('caffeine-summary-sub');
+        const pct = Math.min(100, Math.round((mg / 1500) * 100));
+        if (badgeEl) badgeEl.textContent = `${shots} × 4oz espressos (${mg.toLocaleString()} mg)`;
+        if (targetLbl) targetLbl.textContent = `${pct}% of 1,500 mg daily target`;
+        if (targetFill) targetFill.style.width = `${pct}%`;
+        if (subEl) subEl.textContent = `Showing last logged day (${dateBadgeText}) · No entries yet today`;
+      }
+
+      const d7 = document.getElementById('caffeine-7d-val')?.textContent || '';
+      const hintEl = document.getElementById('caffeine-mini-avg-hint');
+      if (hintEl && d7 && d7 !== '—') {
+        hintEl.textContent = `7d avg: ${d7} · Tap for 30d & trends`;
+      }
+    }
+
     function renderCaffeineBar() {
       const today = getTodayIsoLocal();
       const byDate = new Map(caffeineLogs.map(item => [item.date, item]));
@@ -3347,6 +3431,7 @@
       sub.textContent = stats30.active > 0
         ? `Source: ${todayItem.source || 'Apple Health'} · Auto-syncing daily intake`
         : 'Ready for Apple Health Shortcut sync (POST /api/caffeine)';
+          applyLatestCaffeineFallback();
     }
 
     function toggleDarkRoast() {
@@ -3952,9 +4037,11 @@
     function showAppPage(page) {
       const ov = document.getElementById('page-overview');
       const bg = document.getElementById('page-bags');
+      const cf = document.getElementById('page-caffeine');
       if (!ov || !bg) return;
       ov.classList.toggle('hidden', page !== 'overview');
       bg.classList.toggle('hidden', page !== 'bags');
+      if (cf) cf.classList.toggle('hidden', page !== 'caffeine');
       if (page === 'bags') {
         setViewMode(localStorage.getItem(VIEW_MODE_KEY) || 'cards');
       }
