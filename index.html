@@ -1,0 +1,4770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Coffee Tracker" />
+  <link rel="apple-touch-icon" href="/icon.png" />
+  <link rel="icon" type="image/png" href="/icon.png" />
+  <title>Coffee Bean Usage &amp; Tasting Tracker</title>
+  <style>
+    :root {
+      --bg-page: #faf7f4;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f5efe9;
+      --bg-header: #261710;
+      --text-primary: #231812;
+      --text-secondary: #685549;
+      --text-muted: #938176;
+      --border-subtle: #e7ddd4;
+      --border-strong: #d3c2b4;
+      --accent-primary: #6f432a;
+      --accent-primary-hover: #57331f;
+      --accent-gold: #c67d28;
+      --accent-gold-bg: #fdf5ea;
+      --status-green: #15803d;
+      --status-green-bg: #dcfce7;
+      --status-amber: #b45309;
+      --status-amber-bg: #fef3c7;
+      --status-red: #b91c1c;
+      --status-red-bg: #fee2e2;
+      --shadow-sm: 0 1px 3px rgba(38, 23, 16, 0.06), 0 1px 2px rgba(38, 23, 16, 0.04);
+      --shadow-md: 0 4px 12px rgba(38, 23, 16, 0.08);
+      --shadow-lg: 0 14px 32px rgba(24, 14, 9, 0.22);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 9999px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #261710 0%, #3a2318 100%);
+      color: #ffffff;
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f5b971;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      font-size: 0.78rem;
+      color: #d6c3b6;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Sync Pill */
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f3ece7;
+      transition: background 0.15s ease;
+    }
+
+    .sync-pill:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9ca3af;
+      flex-shrink: 0;
+    }
+
+    .sync-pill.synced .sync-dot {
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+    }
+
+    .sync-pill.offline .sync-dot {
+      background: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+
+    .sync-pill.auth .sync-dot {
+      background: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: #c67d28;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(198, 125, 40, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: #b06c1e;
+      transform: translateY(-1px);
+    }
+
+    .btn-header-secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-header-secondary:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-surface-alt);
+    }
+
+    .btn-espresso {
+      background: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .btn-espresso:hover {
+      background: var(--accent-primary-hover);
+    }
+
+    .btn-danger {
+      background: var(--status-red-bg);
+      color: var(--status-red);
+      border: 1px solid #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: #fecaca;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+
+    /* Dropdown */
+    .dropdown-wrap {
+      position: relative;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      min-width: 220px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 6px;
+      display: none;
+      z-index: 40;
+    }
+
+    .dropdown-menu.open {
+      display: block;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      font-weight: 500;
+      text-align: left;
+      color: var(--text-primary);
+    }
+
+    .dropdown-item:hover {
+      background: var(--bg-surface-alt);
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 5px 0;
+    }
+
+    /* Main Layout */
+    .main-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-icon {
+      color: var(--accent-gold);
+      display: inline-flex;
+    }
+
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .kpi-card.highlight-house {
+      background: linear-gradient(135deg, #fffdf9 0%, #fdf4e7 100%);
+      border-color: #ebc999;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .house-pill-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .house-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(198, 125, 40, 0.14);
+      color: #8a4b08;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .top-bag-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #c67d28 0%, #a96317 100%);
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      box-shadow: 0 1px 3px rgba(169, 99, 23, 0.28);
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+
+    tr.most-frequent-row {
+      background: linear-gradient(90deg, rgba(253, 245, 234, 0.75) 0%, rgba(255, 255, 255, 0) 100%);
+    }
+
+    tr.most-frequent-row td:first-child {
+      box-shadow: inset 3px 0 0 #c67d28;
+    }
+
+    .coffee-card.most-frequent-card {
+      border-color: #e6be8a;
+      background: linear-gradient(180deg, #fffdf9 0%, #ffffff 35%);
+    }
+
+    /* Apple Health Daily Caffeine Strip */
+    .caffeine-banner {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .caffeine-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .health-heart-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: #fee2e2;
+      color: #e11d48;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .caffeine-days-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .caffeine-day-pill {
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      text-align: center;
+      min-width: 64px;
+    }
+
+    .caffeine-day-pill.today {
+      background: var(--accent-gold-bg);
+      border-color: #f3d7b3;
+    }
+
+    .caffeine-avg-cards {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .caffeine-avg-card {
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      min-width: 145px;
+    }
+
+    .caffeine-avg-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .caffeine-avg-val {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .caffeine-avg-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .caffeine-day-date {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .caffeine-day-val {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .caffeine-day-sub {
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+    }
+
+    /* Controls Toolbar */
+    .toolbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 240px;
+      min-width: 200px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      font-size: 0.85rem;
+    }
+
+    .search-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(111, 67, 42, 0.12);
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar-select {
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .view-btn {
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .view-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Table View */
+    .table-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.86rem;
+    }
+
+    thead {
+      background: var(--bg-surface-alt);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th {
+      padding: 12px 14px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    th.sortable {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    th.sortable:hover {
+      color: var(--text-primary);
+    }
+
+    td {
+      padding: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #fcfaf7;
+    }
+
+    .date-cell {
+      font-weight: 600;
+      white-space: nowrap;
+      color: var(--text-primary);
+    }
+
+    .coffee-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+    }
+
+    .coffee-untitled {
+      font-style: italic;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .star-display {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      margin-top: 3px;
+      color: #d97706;
+      font-size: 0.82rem;
+    }
+
+    .star-empty {
+      color: #d6ccc2;
+    }
+
+    .size-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-strong);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      white-space: nowrap;
+    }
+
+    .flavor-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-width: 210px;
+    }
+
+    .flavor-tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-gold-bg);
+      color: #8a4b08;
+      border: 1px solid #f3d7b3;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .dial-in-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 145px;
+    }
+
+    .bean-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .bean-dot {
+      display: inline-flex;
+      color: #d6ccc2;
+    }
+
+    .bean-dot.filled {
+      color: var(--accent-primary);
+    }
+
+    .dial-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .meta-chip {
+      background: #f3ece7;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .bag-thumb-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-page);
+      padding: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .bag-thumb-btn:hover {
+      transform: scale(1.06);
+      border-color: var(--accent-primary);
+    }
+
+    .bag-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .no-photo-placeholder {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+    }
+
+    .notes-cell {
+      max-width: 210px;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+    .cost-cell {
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .cost-main {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+    }
+
+    .cost-unit {
+      font-size: 0.73rem;
+      color: var(--status-green);
+      font-weight: 600;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .icon-action-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+    }
+
+    .icon-action-btn:hover {
+      background: var(--bg-surface-alt);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .icon-action-btn.delete:hover {
+      background: var(--status-red-bg);
+      color: var(--status-red);
+      border-color: #fecaca;
+    }
+
+    /* Card Grid View */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .coffee-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .card-date {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .cost-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--status-green-bg);
+      color: var(--status-green);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .card-footer {
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 14, 9, 0.58);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 50;
+      overscroll-behavior: contain;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 640px;
+      max-height: 85vh;
+      max-height: 85dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .modal-dialog.modal-sm {
+      max-width: 440px;
+    }
+
+    .modal-form {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-surface-alt);
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .modal-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+    }
+
+    .modal-close:hover {
+      background: rgba(0, 0, 0, 0.06);
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-page);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 580px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      font-size: 0.88rem;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(111, 67, 42, 0.12);
+    }
+
+    .size-input-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .size-input-group .form-input {
+      flex: 1;
+    }
+
+    .size-input-group .form-select {
+      width: 84px;
+      flex-shrink: 0;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .preset-chip {
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-page);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .preset-chip:hover {
+      background: var(--bg-surface-alt);
+      border-color: var(--accent-primary);
+      color: var(--text-primary);
+    }
+
+    .preset-chip.active {
+      background: var(--accent-primary);
+      color: #ffffff;
+      border-color: var(--accent-primary);
+    }
+
+    .attr-toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .attr-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-page);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .attr-toggle-btn:hover {
+      border-color: var(--accent-primary);
+      color: var(--text-primary);
+    }
+
+    .attr-toggle-btn.active {
+      background: var(--status-green-bg);
+      border-color: #86efac;
+      color: var(--status-green);
+    }
+
+    .attr-badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .attr-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 0.69rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .attr-badge.origin {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+
+    .attr-badge.organic {
+      background: var(--status-green-bg);
+      color: var(--status-green);
+      border: 1px solid #bbf7d0;
+    }
+
+    .attr-badge.tested {
+      background: #f3e8ff;
+      color: #6b21a8;
+      border: 1px solid #e9d5ff;
+    }
+
+    .calc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--status-green-bg);
+      color: var(--status-green);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* Interactive Rating & Beans */
+    .star-picker {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .star-btn {
+      font-size: 1.45rem;
+      line-height: 1;
+      color: #d6ccc2;
+      padding: 2px;
+    }
+
+    .star-btn.active {
+      color: #d97706;
+    }
+
+    .bean-picker {
+      display: flex;
+      gap: 6px;
+    }
+
+    .bean-btn {
+      flex: 1;
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-page);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .bean-btn.active {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-primary);
+    }
+
+    .slider-val {
+      min-width: 46px;
+      text-align: center;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--bg-surface-alt);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--accent-primary);
+    }
+
+    /* Flavor Editor */
+    .flavor-editor-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      min-height: 44px;
+      align-items: center;
+    }
+
+    .flavor-pill-removable {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-gold-bg);
+      border: 1px solid #f3d7b3;
+      color: #8a4b08;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .flavor-pill-removable button {
+      color: #8a4b08;
+      font-weight: 700;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    .flavor-inline-input {
+      border: none;
+      outline: none;
+      flex: 1;
+      min-width: 130px;
+      font-size: 0.85rem;
+      padding: 2px 4px;
+    }
+
+    /* Photo Upload Box */
+    .photo-upload-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-page);
+    }
+
+    .photo-preview-box {
+      width: 68px;
+      height: 68px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .photo-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Lightbox */
+    .lightbox-img-wrap {
+      padding: 16px;
+      background: #140d09;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-img-wrap img {
+      max-width: 100%;
+      max-height: 75vh;
+      border-radius: var(--radius-sm);
+      object-fit: contain;
+    }
+
+    /* Batch Photo Importer */
+    .batch-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--bg-page);
+    }
+
+    .batch-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .batch-select {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      font-size: 0.82rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #261710;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      z-index: 60;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+    /* Dark Roast Theme Toggle */
+    body.dark-roast {
+      --bg-page: #161210;
+      --bg-surface: #211b18;
+      --bg-surface-alt: #2a221e;
+      --border-subtle: #3b302a;
+      --text-primary: #f4ece4;
+      --text-secondary: #c4b5a8;
+      --text-muted: #8c7b6e;
+      --accent-espresso: #d99b52;
+      --accent-gold: #e8a348;
+      --accent-gold-bg: rgba(232, 163, 72, 0.16);
+    }
+
+    body.dark-roast .btn-primary {
+      background: #d99b52;
+      color: #161210;
+    }
+
+    body.dark-roast .health-heart-badge {
+      background: rgba(225, 29, 72, 0.18);
+      color: #fb7185;
+    }
+
+    /* Bento Caffeine Layout */
+    .caffeine-banner.caffeine-bento {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch !important;
+      justify-content: flex-start !important;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .caffeine-bento-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: 100%;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .caffeine-target-track {
+      width: 240px;
+      max-width: 100%;
+      height: 7px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .caffeine-target-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #c97a1e, #e11d48);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .caffeine-bento-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr 2.2fr;
+      gap: 12px;
+      width: 100%;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1120px) {
+      .caffeine-bento-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .caffeine-bento-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .caffeine-bento-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .caffeine-bento-strip-box {
+      grid-column: auto;
+    }
+    .caffeine-bento-strip-box .caffeine-days-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+    }
+    .caffeine-bento-strip-box .caffeine-day-pill {
+      min-width: 0;
+      padding: 6px 4px;
+    }
+
+    @media (max-width: 760px) {
+      .caffeine-bento-strip-box {
+        grid-column: span 1;
+      }
+    }
+
+    /* Roaster Pills & Grind Gauge */
+    .roaster-pill {
+      display: inline-flex;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      line-height: 1.25;
+    }
+
+    .grind-gauge-wrap {
+      width: 112px;
+      margin-bottom: 5px;
+    }
+
+    .grind-gauge-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .grind-gauge-track {
+      position: relative;
+      height: 6px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      margin-top: 3px;
+    }
+
+    .grind-gauge-dot {
+      position: absolute;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-espresso);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 0 2px var(--bg-surface);
+    }
+
+    .active-bag-row td:first-child {
+      box-shadow: inset 4px 0 0 var(--accent-espresso);
+    }
+
+    .active-bag-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: #e7f5ec;
+      color: #1b6b3a;
+    }
+
+    body.dark-roast .active-bag-pill {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+    }
+
+    /* Custom Combo-Box Dropdowns (prevents Safari Contacts autofill) */
+    .combo-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .combo-input {
+      padding-right: 32px !important;
+    }
+    .combo-chevron {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 0.72rem;
+    }
+    .combo-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      background: var(--bg-surface, #ffffff);
+      border: 1px solid var(--border-subtle, #e2d9ce);
+      border-radius: 10px;
+      box-shadow: 0 10px 26px rgba(44, 28, 17, 0.16);
+      max-height: 210px;
+      overflow-y: auto;
+      z-index: 1200;
+      padding: 4px;
+    }
+    .combo-menu.hidden {
+      display: none;
+    }
+    .combo-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      border-radius: 7px;
+      font-size: 0.86rem;
+      color: var(--text-primary, #2c1e16);
+      cursor: pointer;
+    }
+    .combo-option:hover,
+    .combo-option:focus {
+      background: var(--bg-surface-alt, #f6f1ea);
+      outline: none;
+    }
+    .combo-empty {
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted, #8c7b6e);
+      font-style: italic;
+    }
+  
+    /* === Applied Mobile-First Overview + Spotlight Layout === */
+    .hidden { display: none !important; }
+    .section-kicker {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .spotlight-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 16px rgba(43, 29, 20, 0.05);
+    }
+    .active-hero {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 480px) {
+      .active-hero { grid-template-columns: 88px 1fr; gap: 12px; }
+    }
+    .bag-photo-box {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #3c2415, #6f4528);
+      color: #f8ede3;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px;
+      box-shadow: 0 8px 18px rgba(43, 29, 20, 0.18);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .bag-photo-box img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .bag-photo-label { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.8; }
+    .bag-photo-name { font-size: 0.78rem; font-weight: 800; line-height: 1.2; }
+    .roaster-pill {
+      display: inline-block;
+      background: #efe6dd;
+      color: #5c3a21;
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+    body.dark-roast .roaster-pill { background: #33251d; color: #e6c7a8; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+    .chip.attr { background: #eef6f0; border-color: #c7e2cf; color: #1f5e34; }
+    body.dark-roast .chip.attr { background: #1a2e22; border-color: #2c4f3a; color: #8fd9a8; }
+    .hero-footer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .nav-link-card {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 15px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-primary);
+      box-shadow: 0 3px 12px rgba(43, 29, 20, 0.04);
+    }
+    .detail-sheet {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 520px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+    @media (max-width: 440px) { .detail-grid { grid-template-columns: 1fr; } }
+    .mini-stat {
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .mini-stat strong { display: block; font-size: 0.96rem; margin-top: 2px; }
+    .mini-stat span { font-size: 0.72rem; color: var(--text-secondary); }
+
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+            <line x1="6" y1="2" x2="6" y2="4"/>
+            <line x1="10" y1="2" x2="10" y2="4"/>
+            <line x1="14" y1="2" x2="14" y2="4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Coffee Bean Usage &amp; Tasting Tracker</h1>
+          <p class="brand-subtitle">Dial-In Log &amp; Inventory</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="sync-status-pill" class="sync-pill offline" onclick="manualSync()" title="Click to sync with Unraid server">
+          <span class="sync-dot"></span>
+          <span id="sync-status-text">Checking Sync...</span>
+        </button>
+
+        <div class="dropdown-wrap" id="data-dropdown-wrap">
+          <button type="button" class="btn btn-header-secondary" id="data-menu-btn" aria-haspopup="true" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="5" rx="9" ry="3"/>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+              <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>
+            </svg>
+            Data
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <div class="dropdown-menu" id="data-dropdown-menu" role="menu">
+            <button type="button" class="dropdown-item" onclick="manualSync(); closeDataMenu();">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+              </svg>
+              Sync Now
+            </button>
+            <button type="button" class="dropdown-item" onclick="openBatchPhotoModal(); closeDataMenu();">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+              </svg>
+              Batch Upload Bag Photos
+            </button>
+            <button type="button" class="dropdown-item" onclick="restoreAllImportedEntries(); closeDataMenu();">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
+              </svg>
+              Load All 21 Imported Bags
+            </button>
+            <button type="button" class="dropdown-item" onclick="openTokenModal(); closeDataMenu();">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              Unraid API PIN / Token
+            </button>
+            <div class="dropdown-divider"></div>
+            <button type="button" class="dropdown-item" onclick="exportJSON(); closeDataMenu();">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Export JSON
+            </button>
+            <button type="button" class="dropdown-item" onclick="triggerImportJSON(); closeDataMenu();">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              Import JSON
+            </button>
+            <button type="button" class="dropdown-item" onclick="exportCSV(); closeDataMenu();">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>
+              </svg>
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <button type="button" id="theme-toggle-btn" class="btn btn-secondary btn-sm" onclick="toggleDarkRoast()" title="Toggle Dark Roast theme">
+          🌓 Dark Roast
+        </button>
+
+        <button type="button" class="btn btn-primary" onclick="openEntryModal()" title="Log New Coffee Bag" style="display:inline-flex;align-items:center;gap:8px;padding:7px 14px;">
+          <svg width="44" height="22" viewBox="0 0 70 30" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="kraftBagBtn" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e5c39c"/>
+                <stop offset="55%" stop-color="#cfa67a"/>
+                <stop offset="100%" stop-color="#b38456"/>
+              </linearGradient>
+              <linearGradient id="roastBeanBtn" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#6e3f20"/>
+                <stop offset="100%" stop-color="#2e1507"/>
+              </linearGradient>
+            </defs>
+            <path d="M2.5 7.5L6.5 6.5V23.5L2.5 22.5C1.8 22.3 1.5 21.7 1.5 21V9C1.5 8.3 1.8 7.7 2.5 7.5Z" fill="#cfa67a" stroke="#5c381c" stroke-width="1"/>
+            <path d="M6.5 6.2C14 5.2 26 5.2 34 6.5L33.5 23.5C25.5 24.8 14 24.8 6.5 23.8V6.2Z" fill="url(#kraftBagBtn)" stroke="#5c381c" stroke-width="1.1"/>
+            <rect x="11.5" y="9" width="14.5" height="8.2" rx="1.6" fill="#3a2214" stroke="#b87c3e" stroke-width="0.8"/>
+            <line x1="14" y1="12" x2="23.5" y2="12" stroke="#f2c98a" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="15.5" y1="14.6" x2="22" y2="14.6" stroke="#d4a36a" stroke-width="0.9" stroke-linecap="round"/>
+            <ellipse cx="35.5" cy="15" rx="3.8" ry="8.2" fill="#2b160b" stroke="#5c381c" stroke-width="1"/>
+            <path d="M33.2 6.3C35.2 5.4 37.8 6.4 38.4 8.2C36.8 8.3 35.6 9.8 35.4 15C35.6 20.2 36.8 21.7 38.4 21.8C37.8 23.6 35.2 24.6 33.2 23.7C34.4 20.5 34.6 9.5 33.2 6.3Z" fill="#ebd2b5" stroke="#5c381c" stroke-width="1" stroke-linejoin="round"/>
+            <g transform="rotate(-16 39.5 12.2)">
+              <ellipse cx="39.5" cy="12.2" rx="4.2" ry="2.8" fill="url(#roastBeanBtn)" stroke="#1c0c04" stroke-width="0.8"/>
+              <path d="M36.2 12.2c1.6-.7 3.2.7 6.5 0" stroke="#c89463" stroke-width="0.95" stroke-linecap="round"/>
+            </g>
+            <g transform="rotate(14 41.2 18.8)">
+              <ellipse cx="41.2" cy="18.8" rx="4.3" ry="2.9" fill="url(#roastBeanBtn)" stroke="#1c0c04" stroke-width="0.8"/>
+              <path d="M37.8 18.8c1.8.7 3.4-.7 6.7 0" stroke="#c89463" stroke-width="0.95" stroke-linecap="round"/>
+            </g>
+            <g transform="rotate(24 50.5 9.8)">
+              <ellipse cx="50.5" cy="9.8" rx="4.3" ry="2.9" fill="url(#roastBeanBtn)" stroke="#1c0c04" stroke-width="0.8"/>
+              <path d="M47.1 9.8c1.8-.7 3.4.7 6.7 0" stroke="#c89463" stroke-width="0.95" stroke-linecap="round"/>
+            </g>
+            <g transform="rotate(-12 53.5 17.5)">
+              <ellipse cx="53.5" cy="17.5" rx="4.5" ry="3.0" fill="url(#roastBeanBtn)" stroke="#1c0c04" stroke-width="0.8"/>
+              <path d="M50 17.5c1.9.7 3.6-.7 7 0" stroke="#c89463" stroke-width="1" stroke-linecap="round"/>
+            </g>
+            <g transform="rotate(18 64.5 14.2)">
+              <ellipse cx="64.5" cy="14.2" rx="4.3" ry="2.9" fill="url(#roastBeanBtn)" stroke="#1c0c04" stroke-width="0.8"/>
+              <path d="M61.1 14.2c1.8-.7 3.4.7 6.7 0" stroke="#c89463" stroke-width="0.95" stroke-linecap="round"/>
+            </g>
+          </svg>
+          <span>+ New Bag</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <input type="file" id="json-import-input" accept=".json,application/json" class="hidden" onchange="handleImportJSON(event)" />
+  <input type="file" id="quick-row-photo-input" accept="image/*" class="hidden" onchange="handleQuickRowPhotoSelected(event)" />
+
+  <!-- Main Workspace -->
+  <main class="main-container">
+    <div id="page-overview">
+    <!-- 4 KPI Cards -->
+    <section class="kpi-grid" aria-label="Coffee Inventory Summary">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Bags Tracked</span>
+          <span class="kpi-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpi-total-bags">0</div>
+        <div class="kpi-sub" id="kpi-bags-sub">Across all roast origins</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Coffee Tracked</span>
+          <span class="kpi-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpi-total-weight">0.0 lb</div>
+        <div class="kpi-sub" id="kpi-pace-sub">0 oz · Pace: —</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Coffee Spend</span>
+          <span class="kpi-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpi-total-spend">$0.00</div>
+        <div class="kpi-sub" id="kpi-cost-sub">Avg: — / oz · — / 18g shot</div>
+      </div>
+
+      <div class="kpi-card highlight-house" id="kpi-most-purchased-card">
+        <div class="kpi-top">
+          <span class="kpi-label" style="color:#8a4b08;">Most Purchased Bag</span>
+          <span class="kpi-icon" title="Most Frequently Bought Coffee">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpi-favorite-name" style="font-size:1.15rem;line-height:1.25;">—</div>
+        <div class="house-pill-row" id="kpi-house-pills"></div>
+        <div class="kpi-sub" id="kpi-favorite-sub">Log bags to see your house staple</div>
+      </div>
+    </section>
+
+    <!-- Apple Health Daily Caffeine & Espresso Shots Tracker (Bento Layout) -->
+    <section class="caffeine-banner caffeine-bento" aria-label="Apple Health Daily Caffeine">
+      <div class="caffeine-bento-top">
+        <div class="caffeine-left">
+          <div class="health-heart-badge" title="Apple Health Caffeine Sync">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-muted);">Today's Caffeine (Apple Health)</span>
+              <span id="caffeine-today-badge" class="meta-chip" style="background:var(--accent-gold-bg);color:var(--accent-gold);">0 mg · 0 shots</span>
+              <span id="caffeine-target-label" style="font-size:0.74rem;color:var(--text-muted);">0% of 1,500 mg daily target</span>
+            </div>
+            <div class="caffeine-target-track">
+              <div id="caffeine-target-fill" class="caffeine-target-fill"></div>
+            </div>
+            <p id="caffeine-summary-sub" style="font-size:0.78rem;color:var(--text-secondary);margin-top:5px;">
+              Syncs automatically via iOS Shortcut
+            </p>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-sm" onclick="logQuickEspressoShot()" title="Log +1 Espresso (4 oz / 250 mg) for today">
+          +1 Espresso (4 oz / 250mg)
+        </button>
+      </div>
+
+      <div class="caffeine-bento-grid">
+        <div class="caffeine-bento-box">
+          <div class="caffeine-avg-label">Last 7 Days Avg</div>
+          <div id="caffeine-7d-val" class="caffeine-avg-val">—</div>
+          <div id="caffeine-7d-sub" class="caffeine-avg-sub">0 logged days</div>
+        </div>
+
+        <div class="caffeine-bento-box">
+          <div class="caffeine-avg-label">Last 30 Days Avg</div>
+          <div id="caffeine-30d-val" class="caffeine-avg-val">—</div>
+          <div id="caffeine-30d-sub" class="caffeine-avg-sub">0 logged days</div>
+        </div>
+
+        <div class="caffeine-bento-box">
+          <div class="caffeine-avg-label">14-Day Intake Trend</div>
+          <svg id="caffeine-14d-spark" width="100%" height="34" viewBox="0 0 140 34" preserveAspectRatio="none" style="margin-top:4px;"></svg>
+          <div id="caffeine-14d-sub" class="caffeine-avg-sub">Peak: —</div>
+        </div>
+
+        <div class="caffeine-bento-box caffeine-bento-strip-box">
+          <div class="caffeine-avg-label" style="margin-bottom:6px;">Recent 5 Days</div>
+          <div id="caffeine-days-strip" class="caffeine-days-strip"></div>
+        </div>
+      </div>
+    </section>
+
+    
+      <!-- Current Active Bag Spotlight Card -->
+      <section class="spotlight-card" id="active-bag-spotlight" aria-label="Current Active Bag">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <span class="section-kicker" style="color:#1b6b3a;">● Current Active Bag</span>
+          <span id="spotlight-date" style="font-size:0.76rem;font-weight:700;color:var(--text-muted);">—</span>
+        </div>
+
+        <div class="active-hero">
+          <div class="bag-photo-box" id="spotlight-photo-box" onclick="openActiveBagPhoto()">
+            <span class="bag-photo-label">Bag Photo</span>
+            <div>
+              <div id="spotlight-photo-roaster" style="font-size:0.65rem;opacity:0.85;">ROASTER</div>
+              <div id="spotlight-photo-name" class="bag-photo-name">Loading...</div>
+            </div>
+          </div>
+
+          <div>
+            <span id="spotlight-roaster" class="roaster-pill">—</span>
+            <h2 id="spotlight-name" style="font-size:1.18rem;font-weight:800;margin-top:6px;line-height:1.25;">Loading...</h2>
+            <div id="spotlight-chips" class="chip-row"></div>
+            <div id="spotlight-flavors-wrap" style="margin-top:10px;">
+              <div class="section-kicker" style="margin-bottom:4px;">Flavor Notes</div>
+              <div id="spotlight-flavors" class="chip-row" style="margin-top:0;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-footer">
+          <span id="spotlight-dialin" style="font-size:0.78rem;color:var(--text-secondary);">—</span>
+          <button type="button" id="spotlight-details-btn" class="btn btn-secondary btn-sm">View Full Details →</button>
+        </div>
+      </section>
+
+      <!-- Navigation Card to All Coffee Bags (Defaults to Card View) -->
+      <button type="button" class="nav-link-card" onclick="showAppPage('bags')">
+        <div>
+          <div id="nav-all-bags-title" style="font-weight:800;font-size:0.96rem;">Browse All Coffee Bags (0)</div>
+          <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:2px;">Opens in Card View by default · Switch to Table View anytime</div>
+        </div>
+        <span style="font-weight:800;font-size:1.15rem;color:var(--accent-espresso, #5c3a21);">→</span>
+      </button>
+
+    </div><!-- /#page-overview -->
+
+    <div id="page-bags" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="showAppPage('overview')">← Back to Overview</button>
+        <span class="section-kicker">All Tracked Coffee Bags</span>
+      </div>
+      <!-- Search, Filter & View Controls Toolbar -->
+    <section class="toolbar" aria-label="Filter and View Controls">
+      <div class="search-box">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="search" id="search-input" class="search-input" placeholder="Search roaster, coffee name, flavor notes, dial-in..." oninput="renderEntries()" />
+      </div>
+
+      <div class="toolbar-controls">
+        <select id="attr-filter-select" class="toolbar-select" onchange="renderEntries()" aria-label="Filter by bean attribute">
+          <option value="">All Bean Attributes</option>
+          <option value="mostFrequent">★ Most Purchased Only</option>
+          <option value="singleOrigin">Single Origin</option>
+          <option value="organic">Organic</option>
+          <option value="moldPesticideTested">Mold / Pesticide Tested</option>
+        </select>
+
+        <select id="flavor-filter-select" class="toolbar-select" onchange="renderEntries()" aria-label="Filter by flavor note">
+          <option value="">All Flavor Notes</option>
+        </select>
+
+        <select id="sort-select" class="toolbar-select" onchange="renderEntries()" aria-label="Sort entries">
+          <option value="date-desc">Newest Opened</option>
+          <option value="date-asc">Oldest Opened</option>
+          <option value="size-desc">Largest Bag</option>
+          <option value="size-asc">Smallest Bag</option>
+          <option value="cost-desc">Highest Cost</option>
+          <option value="cost-asc">Lowest Cost</option>
+          <option value="rating-desc">Highest Rated</option>
+        </select>
+
+        <div class="view-toggle" role="group" aria-label="Layout view">
+          <button type="button" id="btn-view-table" class="view-btn active" onclick="setViewMode('table')">Table</button>
+          <button type="button" id="btn-view-cards" class="view-btn" onclick="setViewMode('cards')">Cards</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Table View -->
+    <section id="table-view-section" class="table-card">
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" onclick="cycleColumnSort('date')">Date Opened <span id="sort-arrow-date">↓</span></th>
+              <th>Roaster</th>
+              <th>Coffee Name</th>
+              <th class="sortable" onclick="cycleColumnSort('size')">Bag Size <span id="sort-arrow-size"></span></th>
+              <th>Flavor Notes</th>
+              <th>Intensity &amp; Dial-In</th>
+              <th>Bag Photo</th>
+              <th>Notes</th>
+              <th class="sortable" style="text-align:right;" onclick="cycleColumnSort('cost')">Cost <span id="sort-arrow-cost"></span></th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="entries-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Card Grid View -->
+    <section id="cards-view-section" class="cards-grid hidden"></section>
+
+    <!-- Empty State -->
+    <section id="empty-state" class="empty-state hidden">
+      <p style="font-size:1rem;font-weight:700;color:var(--text-primary);margin-bottom:6px;">No matching coffee bags found</p>
+      <p style="font-size:0.85rem;margin-bottom:16px;">Try clearing your search filter or log a new bag of beans.</p>
+      <button type="button" class="btn btn-espresso" onclick="openEntryModal()">+ Log New Bag</button>
+    </section>
+      </div><!-- /#page-bags -->
+  </main>
+
+  <!-- Add / Edit Coffee Bag Modal -->
+  <div id="entry-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="if(event.target===this) closeEntryModal()">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">Log New Coffee Bag</h2>
+        <div class="modal-header-actions">
+          <button type="submit" form="entry-form" class="btn btn-espresso btn-sm">Save</button>
+          <button type="button" class="modal-close" onclick="closeEntryModal()" aria-label="Close modal">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <form id="entry-form" class="modal-form" onsubmit="saveEntry(event)">
+        <div class="modal-body">
+          <input type="hidden" id="entry-id" />
+
+          <div class="form-group">
+            <label class="form-label" for="field-date">Date Opened</label>
+            <input type="date" id="field-date" class="form-input" required />
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="field-roaster">Coffee Roaster</label>
+              <div class="combo-wrap" id="combo-wrap-roaster">
+                <input type="text" id="field-roaster" name="bag_roaster_entry" class="form-input combo-input" autocomplete="off" data-bwignore="true" data-1p-ignore="true" autocorrect="off" spellcheck="false" onfocus="openComboDropdown('roaster')" oninput="onRoasterComboInput()" placeholder="Select or type new roaster..." />
+                <span class="combo-chevron">▾</span>
+                <div id="combo-menu-roaster" class="combo-menu hidden"></div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="field-coffee-name">Coffee Name</label>
+              <div class="combo-wrap" id="combo-wrap-coffee">
+                <input type="text" id="field-coffee-name" name="bag_blend_entry" class="form-input combo-input" autocomplete="off" data-bwignore="true" data-1p-ignore="true" autocorrect="off" spellcheck="false" onfocus="openComboDropdown('coffee')" oninput="openComboDropdown('coffee')" placeholder="Select or type new coffee..." />
+                <span class="combo-chevron">▾</span>
+                <div id="combo-menu-coffee" class="combo-menu hidden"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Bean Origin &amp; Certifications</label>
+            <div class="attr-toggle-row">
+              <button type="button" id="attr-btn-singleOrigin" class="attr-toggle-btn" onclick="toggleFormAttribute('singleOrigin')">
+                <span>🌍</span> Single Origin
+              </button>
+              <button type="button" id="attr-btn-organic" class="attr-toggle-btn" onclick="toggleFormAttribute('organic')">
+                <span>🌱</span> Organic
+              </button>
+              <button type="button" id="attr-btn-moldPesticideTested" class="attr-toggle-btn" onclick="toggleFormAttribute('moldPesticideTested')">
+                <span>🛡️</span> Mold / Pesticide Tested
+              </button>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="field-bag-size">Bag Size &amp; Weight</label>
+              <div class="size-input-group">
+                <input type="number" id="field-bag-size" class="form-input" step="any" min="0" placeholder="e.g. 12 or 2.5" oninput="updateLiveUnitEconomics()" />
+                <select id="field-bag-unit" class="form-select" onchange="updateLiveUnitEconomics()">
+                  <option value="oz">oz</option>
+                  <option value="lb">lb</option>
+                  <option value="g">g</option>
+                  <option value="kg">kg</option>
+                </select>
+              </div>
+              <div class="preset-row">
+                <button type="button" class="preset-chip" onclick="applyBagPreset(12, 'oz')">12 oz</button>
+                <button type="button" class="preset-chip" onclick="applyBagPreset(16, 'oz')">16 oz (1 lb)</button>
+                <button type="button" class="preset-chip" onclick="applyBagPreset(2, 'lb')">2 lb</button>
+                <button type="button" class="preset-chip" onclick="applyBagPreset(2.5, 'lb')">2.5 lb</button>
+                <button type="button" class="preset-chip" onclick="applyBagPreset(3, 'lb')">3 lb</button>
+                <button type="button" class="preset-chip" onclick="applyBagPreset(250, 'g')">250 g</button>
+                <button type="button" class="preset-chip" onclick="applyBagPreset(500, 'g')">500 g</button>
+                <button type="button" class="preset-chip" onclick="applyBagPreset(1, 'kg')">1 kg</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="field-cost">Bag Cost ($)</label>
+              <input type="number" id="field-cost" class="form-input" step="0.01" min="0" placeholder="e.g. 17.99" oninput="updateLiveUnitEconomics()" />
+              <div id="live-economics-badge" class="calc-badge hidden">
+                <span id="live-economics-text">$0.00 / oz · $0.00 / double shot (18g)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Intensity / Aroma (1–5 Beans)</label>
+              <div class="bean-picker" id="bean-picker">
+                <button type="button" class="bean-btn" data-val="1" onclick="setFormIntensity(1)">1 Bean</button>
+                <button type="button" class="bean-btn" data-val="2" onclick="setFormIntensity(2)">2 Beans</button>
+                <button type="button" class="bean-btn active" data-val="3" onclick="setFormIntensity(3)">3 Beans</button>
+                <button type="button" class="bean-btn" data-val="4" onclick="setFormIntensity(4)">4 Beans</button>
+                <button type="button" class="bean-btn" data-val="5" onclick="setFormIntensity(5)">5 Beans</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Star Rating</label>
+              <div class="star-picker" id="star-picker">
+                <button type="button" class="star-btn" data-star="1" onclick="setFormRating(1)">★</button>
+                <button type="button" class="star-btn" data-star="2" onclick="setFormRating(2)">★</button>
+                <button type="button" class="star-btn" data-star="3" onclick="setFormRating(3)">★</button>
+                <button type="button" class="star-btn" data-star="4" onclick="setFormRating(4)">★</button>
+                <button type="button" class="star-btn" data-star="5" onclick="setFormRating(5)">★</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="field-grind">Grind Setting (1.0 Fine – 7.0 Coarse)</label>
+              <div class="slider-row">
+                <input type="range" id="field-grind" min="1" max="7" step="0.5" value="4" oninput="document.getElementById('grind-val-display').textContent = this.value" />
+                <span class="slider-val" id="grind-val-display">4</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="field-drink">Drink / Temperature Profile</label>
+              <select id="field-drink" class="form-select">
+                <option value="Espresso">Espresso</option>
+                <option value="Doppio+">Doppio+</option>
+                <option value="Long / Americano">Long / Americano</option>
+                <option value="Cappuccino / Latte">Cappuccino / Latte</option>
+                <option value="Cold Extraction">Cold Extraction</option>
+                <option value="Over Ice">Over Ice</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="field-dialin-note">Intensity / Dial-In Notes (Optional)</label>
+            <input type="text" id="field-dialin-note" class="form-input" placeholder="e.g., 4, changed to 2.5 part way through" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="flavor-text-input">Flavor Notes</label>
+            <div class="flavor-editor-box" onclick="document.getElementById('flavor-text-input').focus()">
+              <div id="selected-flavors-container" style="display:contents;"></div>
+              <input type="text" id="flavor-text-input" class="flavor-inline-input" placeholder="Type flavor & press Enter..." onkeydown="handleFlavorKeydown(event)" />
+            </div>
+            <div class="preset-row" id="flavor-presets"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Bag Photo</label>
+            <div class="photo-upload-area">
+              <div class="photo-preview-box" id="modal-photo-preview">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
+                </svg>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                  <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                    Upload / Take Photo
+                    <input type="file" id="field-photo" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+                  </label>
+                  <button type="button" id="remove-photo-btn" class="btn btn-danger btn-sm hidden" onclick="clearFormPhoto()">Remove Photo</button>
+                </div>
+                <span style="font-size:0.74rem;color:var(--text-muted);">Automatically compressed (max 800px JPEG) for fast Unraid JSON sync.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="field-notes">Tasting &amp; Dial-In Notes</label>
+            <textarea id="field-notes" rows="3" class="form-textarea" placeholder="Crema thickness, extraction balance, sweetness, Bean Adapt settings..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeEntryModal()">Cancel</button>
+          <button type="submit" class="btn btn-espresso">Save Coffee Bag</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox Modal -->
+  <div id="lightbox-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeLightbox()">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="lightbox-title">Coffee Bag Photo</h3>
+        <button type="button" class="modal-close" onclick="closeLightbox()" aria-label="Close photo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="lightbox-img-wrap">
+        <img id="lightbox-img" src="" alt="Coffee Bag Full View" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Unraid API PIN / Token Modal -->
+  <div id="token-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeTokenModal()">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title">Unraid API PIN / Token</h3>
+        <button type="button" class="modal-close" onclick="closeTokenModal()" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.83rem;color:var(--text-secondary);">
+          If you configured an <code>AUTH_TOKEN</code> environment variable on your Unraid Docker container, enter it below. It is saved in this browser's local storage and sent as a Bearer token.
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="token-input">API Token / PIN</label>
+          <input type="password" id="token-input" class="form-input" placeholder="Leave blank if no token is set" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeTokenModal()">Cancel</button>
+        <button type="button" class="btn btn-espresso" onclick="saveTokenAndSync()">Save &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Delete Modal -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeConfirmModal()">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title">Delete Coffee Bag?</h3>
+        <button type="button" class="modal-close" onclick="closeConfirmModal()" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" style="font-size:0.86rem;color:var(--text-secondary);">
+          Are you sure you want to remove this coffee bag from your log?
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeConfirmModal()">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-delete-btn">Delete Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Batch Photo Importer Modal -->
+  <div id="batch-photo-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="batch-modal-title" onclick="if(event.target===this) closeBatchPhotoModal()">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="batch-modal-title">Batch Upload Bag Photos</h3>
+        <button type="button" class="modal-close" onclick="closeBatchPhotoModal()" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.83rem;color:var(--text-secondary);">
+          Select multiple coffee bag photos from your iPad Photo Library or computer at once. Each photo is automatically compressed and matched to your unphotographed bags in order—adjust any dropdown below before saving.
+        </p>
+        <div>
+          <label class="btn btn-espresso" style="cursor:pointer;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+            </svg>
+            Select Multiple Bag Photos
+            <input type="file" id="batch-photos-input" accept="image/*" multiple class="hidden" onchange="handleBatchPhotosSelected(event)" />
+          </label>
+        </div>
+        <div id="batch-preview-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeBatchPhotoModal()">Cancel</button>
+        <button type="button" class="btn btn-espresso" id="save-batch-photos-btn" onclick="saveBatchPhotos()" disabled>Save Assigned Photos</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- Bag Full Details Sheet Modal -->
+  <div id="bag-detail-modal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeBagDetailModal()">
+    <div class="detail-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:start;gap:10px;">
+        <div>
+          <span id="bd-roaster" class="roaster-pill">—</span>
+          <h3 id="bd-title" style="font-size:1.25rem;font-weight:800;margin-top:6px;">—</h3>
+          <div id="bd-opened" style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">—</div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeBagDetailModal()" aria-label="Close">✕</button>
+      </div>
+      <div id="bd-photo-wrap" class="hidden" style="margin-top:12px;border-radius:12px;overflow:hidden;max-height:220px;border:1px solid var(--border-subtle);">
+        <img id="bd-photo-img" src="" alt="Bag photo" style="width:100%;max-height:220px;object-fit:cover;display:block;" />
+      </div>
+      <div id="bd-attrs" class="chip-row"></div>
+      <div class="detail-grid">
+        <div class="mini-stat"><span class="section-kicker">Bag Size & Cost</span><strong id="bd-cost">—</strong><span id="bd-shot">—</span></div>
+        <div class="mini-stat"><span class="section-kicker">Dial-In & Grind</span><strong id="bd-grind">—</strong><span id="bd-rating">—</span></div>
+      </div>
+      <div>
+        <div class="section-kicker" style="margin-bottom:5px;">Flavor Notes</div>
+        <div id="bd-flavors" class="chip-row" style="margin-top:0;"></div>
+      </div>
+      <div style="margin-top:14px;">
+        <div class="section-kicker" style="margin-bottom:4px;">Tasting & Dial-In Notes</div>
+        <p id="bd-notes" style="font-size:0.84rem;color:var(--text-secondary);line-height:1.45;">—</p>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:18px;">
+        <button type="button" id="bd-edit-btn" class="btn btn-espresso" style="flex:1;justify-content:center;">Edit Bag</button>
+        <button type="button" class="btn btn-secondary" style="flex:1;justify-content:center;" onclick="closeBagDetailModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = 'coffee_tracker_entries_v4';
+    const CAFFEINE_STORAGE_KEY = 'coffee_tracker_caffeine_v1';
+    const LEGACY_STORAGE_KEYS = ['coffee_tracker_entries_v3', 'coffee_bean_tracker_entries_v3'];
+    const TOKEN_KEY = 'coffee_tracker_auth_token';
+    const VIEW_MODE_KEY = 'coffee_tracker_view_mode';
+    const CUSTOM_FLAVORS_KEY = 'coffee_tracker_custom_flavors_v1';
+
+    const FLAVOR_PRESETS = [
+      'Bourbon', 'Dark Chocolate', 'Milk Chocolate', 'Caramel',
+      'Nutty', 'Roasted Almonds', 'Smooth', 'Fruity',
+      'Citrus', 'Vanilla', 'Balanced', 'Bold'
+    ];
+
+    const STARTER_ENTRIES = [
+      {
+        id: 'log-01',
+        dateOpened: '2026-07-12',
+        coffee: 'Kirkland Signature - Mexico (Medium Roast, Whole Bean)',
+        bagSize: 2.5,
+        bagUnit: 'lb',
+        flavorNotes: ['Bourbon'],
+        intensity: 3,
+        grind: 4,
+        drinkProfile: 'Espresso',
+        dialInNote: '',
+        cost: '',
+        rating: 0,
+        notes: '',
+        photo: ''
+      },
+      {
+        id: 'log-02',
+        dateOpened: '2026-07-28',
+        coffee: 'Fresh Roasted Coffee - Guatemala Huehuetenango',
+        bagSize: 16,
+        bagUnit: 'oz',
+        flavorNotes: ['Guatemala'],
+        intensity: 3,
+        grind: 4,
+        drinkProfile: 'Espresso',
+        dialInNote: '',
+        cost: '',
+        rating: 0,
+        notes: '',
+        photo: ''
+      },
+      {
+        id: 'log-03',
+        dateOpened: '2026-08-14',
+        coffee: 'Lavazza - Espresso Italiano',
+        bagSize: 2.2,
+        bagUnit: 'lb',
+        flavorNotes: [],
+        intensity: 3,
+        grind: 4,
+        drinkProfile: 'Espresso',
+        dialInNote: '',
+        cost: '',
+        rating: 0,
+        notes: '',
+        photo: ''
+      },
+      {
+        id: 'log-04',
+        dateOpened: '2026-09-09',
+        coffee: 'Lavazza - Espresso Italiano',
+        bagSize: 2.2,
+        bagUnit: 'lb',
+        flavorNotes: [],
+        intensity: 3,
+        grind: 4,
+        drinkProfile: 'Espresso',
+        dialInNote: '',
+        cost: '',
+        rating: 0,
+        notes: '',
+        photo: ''
+      },
+      {
+        id: 'log-05',
+        dateOpened: '2026-09-19',
+        coffee: 'Fresh Roasted Coffee - Dark Nebula (Medium Roast)',
+        bagSize: 12,
+        bagUnit: 'oz',
+        flavorNotes: ['Milk Chocolate', 'Peanut Brittle', 'Smooth'],
+        intensity: 4,
+        grind: 4,
+        drinkProfile: 'Espresso',
+        dialInNote: '2 and 4',
+        cost: '',
+        rating: 0,
+        notes: 'Very strong and bold. Ok but drop the intensity to 2 for espresso and size XL',
+        photo: ''
+      },
+      {
+        id: 'log-06',
+        dateOpened: '2026-09-23',
+        coffee: 'Fresh Roasted Coffee - FRC Medium Artisan Blend (Medium Roast, Mild Bodied)',
+        bagSize: 12,
+        bagUnit: 'oz',
+        flavorNotes: ['Clean', 'Sweet', 'Balanced'],
+        intensity: 2,
+        grind: 4,
+        drinkProfile: 'Espresso',
+        dialInNote: '2',
+        cost: '',
+        rating: 0,
+        notes: '',
+        photo: ''
+      },
+      {
+        id: 'log-07',
+        dateOpened: '2026-09-25',
+        coffee: "Fresh Roasted Coffee - Blackbeard's Revenge",
+        bagSize: 12,
+        bagUnit: 'oz',
+        flavorNotes: ['Dark Chocolate', 'Roasted Almonds', 'Intense'],
+        intensity: 4,
+        grind: 4,
+        drinkProfile: 'Espresso',
+        dialInNote: '3 and 5',
+        cost: '',
+        rating: 0,
+        notes: 'Strong intensity 3 and 5 good but strong',
+        photo: ''
+      },
+      {
+        id: 'log-08',
+        dateOpened: '2026-09-28',
+        coffee: 'Fresh Roasted Coffee - Dominican Republic 100% Single Origin (Medium Roast & Mild Bodied)',
+        bagSize: 12,
+        bagUnit: 'oz',
+        singleOrigin: true,
+        organic: false,
+        moldPesticideTested: false,
+        flavorNotes: ['Baked Apples', 'Vanilla', 'Grape'],
+        intensity: 3,
+        grind: 4,
+        drinkProfile: 'Espresso',
+        dialInNote: '3',
+        cost: '',
+        rating: 0,
+        notes: 'Stronger/bolder flavor',
+        photo: ''
+      },
+      {
+        id: 'log-09',
+        dateOpened: '2026-09-29',
+        coffee: 'Fresh Roasted Coffee - Montezuma Sunrise (Medium Roast & Mild Bodied)',
+        bagSize: 12,
+        bagUnit: 'oz',
+        singleOrigin: false,
+        organic: false,
+        moldPesticideTested: true,
+        flavorNotes: ['Lemon Wedge', 'Pecan', 'Balanced'],
+        dialInNote: '3',
+        cost: '',
+        rating: 0,
+        notes: 'Good, strong flavor',
+        photo: ''
+      },
+      {
+        id: 'log-10',
+        dateOpened: '2026-10-03',
+        coffee: 'Lavazza',
+        bagSize: 2.2,
+        bagUnit: 'lb',
+        flavorNotes: [],
+        intensity: 3,
+        grind: 4,
+        drinkProfile: 'Espresso',
+        dialInNote: '',
+        cost: '',
+        rating: 0,
+        notes: '',
+        photo: ''
+      },
+      {
+        id: 'log-11',
+        dateOpened: '2026-10-18',
+        coffee: 'Fresh Roasted Coffee - Colombian (Medium Roast, Bold Bodied)',
+        bagSize: 12,
+        bagUnit: 'oz',
+        flavorNotes: ['Milk Chocolate', 'Almond', 'Creamy'],
+        intensity: 3,
+        grind: 4,
+        drinkProfile: 'Espresso',
+        dialInNote: '3',
+        cost: '',
+        rating: 0,
+        notes: '',
+        photo: ''
+      },
+      {
+        id: 'log-12',
+        dateOpened: '2026-10-20',
+        coffee: 'Mill Street Coffee - Brazilian',
+        bagSize: 12,
+        bagUnit: 'oz',
+        flavorNotes: ['Smooth', 'Bold'],
+        intensity: 3,
+        grind: 4,
+        drinkProfile: 'Espresso',
+        dialInNote: '3',
+        cost: '',
+        rating: 0,
+        notes: 'Ok, smooth and bold without a bitterness. Not sure of the quality or sourcing for this or if 100% arabica or robusta....',
+        photo: ''
+      },
+      {
+        id: 'log-13',
+        dateOpened: '2026-10-24',
+        coffee: 'Mill Street Coffee - Ethiopian',
+        bagSize: 12,
+        bagUnit: 'oz',
+        flavorNotes: ['Smooth'],
+        intensity: 3,
+        grind: 2.5,
+        drinkProfile: 'Espresso',
+        dialInNote: '2.5',
+        cost: '',
+        rating: 0,
+        notes: 'Smooth, but unsure the blend or sourcing',
+        photo: ''
+      },
+      {
+        id: 'log-14',
+        dateOpened: '2026-10-26',
+        coffee: 'Fresh Roasted Coffee - Peru (Medium Roast)',
+        bagSize: 12,
+        bagUnit: 'oz',
+        flavorNotes: ['Warm Cinnamon', 'Caramel', 'Orange'],
+        intensity: 3,
+        grind: 4,
+        drinkProfile: 'Espresso',
+        dialInNote: '3',
+        cost: '',
+        rating: 0,
+        notes: 'Smooth, but bolder',
+        photo: ''
+      },
+      {
+        id: 'log-15',
+        dateOpened: '2026-10-28',
+        coffee: 'Fresh Roasted Coffee - FRC Organic Donut Shop Artisan Blend',
+        bagSize: 12,
+        bagUnit: 'oz',
+        singleOrigin: false,
+        organic: true,
+        moldPesticideTested: false,
+        flavorNotes: ['Smooth', 'Strong'],
+        intensity: 4,
+        grind: 2.5,
+        drinkProfile: 'Espresso',
+        dialInNote: '4, changed to 2.5 part way through',
+        cost: '',
+        rating: 0,
+        notes: 'Smooth and strong. After 4 or 5 espresso shots, I get a headache. I am guessing it is a Robusta blend - since bag does not indicate 100% Arabica. So getting more caffeine than normal. Good overall. Changed grind setting to 2.5 - very good like this setting for espresso. Did not enjoy the Long version. Espresso is the best so far for this.',
+        photo: ''
+      },
+      {
+        id: 'log-16',
+        dateOpened: '2026-11-01',
+        coffee: 'Fresh Roasted Coffee - Drago Artisan Blend (Medium and Bold)',
+        bagSize: 12,
+        bagUnit: 'oz',
+        flavorNotes: ['Butter Rum', 'Smooth', 'Lemon Zest'],
+        intensity: 3,
+        grind: 2.5,
+        drinkProfile: 'Espresso',
+        dialInNote: '2.5',
+        cost: '',
+        rating: 0,
+        notes: 'Smooth, nice and strong',
+        photo: ''
+      },
+      {
+        id: 'log-17',
+        dateOpened: '2026-11-02',
+        coffee: 'Lavazza - Espresso Italiano',
+        bagSize: 2.2,
+        bagUnit: 'lb',
+        flavorNotes: [],
+        intensity: 3,
+        grind: 2.5,
+        drinkProfile: 'Espresso',
+        dialInNote: '2.5',
+        cost: '',
+        rating: 0,
+        notes: '',
+        photo: ''
+      },
+      {
+        id: 'log-18',
+        dateOpened: '2026-10-10',
+        coffee: 'Fresh Roasted Coffee - Papua New Guinea 100% Single Origin (Medium Roast & Bold)',
+        bagSize: 12,
+        bagUnit: 'oz',
+        singleOrigin: true,
+        organic: false,
+        moldPesticideTested: false,
+        flavorNotes: ['Candied Walnuts', 'Dark Chocolate', 'Black Currant'],
+        intensity: 4,
+        grind: 3.5,
+        drinkProfile: 'Espresso',
+        dialInNote: '3.0 and 4',
+        cost: '',
+        rating: 0,
+        notes: 'Smooth and bold. Very good',
+        photo: ''
+      },
+      {
+        id: 'log-19',
+        dateOpened: '2026-10-11',
+        coffee: 'Fresh Roasted Coffee - Bali Blue Moon 100% Single Origin (Medium & Bold)',
+        bagSize: 12,
+        bagUnit: 'oz',
+        singleOrigin: true,
+        organic: false,
+        moldPesticideTested: false,
+        flavorNotes: ['Dark Chocolate', 'Vanilla Bean', 'Anise'],
+        intensity: 3,
+        grind: 3,
+        drinkProfile: 'Espresso',
+        dialInNote: '3.0',
+        cost: '',
+        rating: 0,
+        notes: '',
+        photo: ''
+      },
+      {
+        id: 'log-20',
+        dateOpened: '2026-11-15',
+        dateLabel: 'Undated / Nov 2026',
+        coffee: 'Fresh Roasted Coffee - Guatemala Huehuetenango (Medium Roast & Mild Bodied)',
+        bagSize: 12,
+        bagUnit: 'oz',
+        flavorNotes: ['Milk Chocolate', 'Caramel', 'Apple'],
+        intensity: 3,
+        grind: 4,
+        drinkProfile: 'Espresso',
+        dialInNote: '',
+        cost: '',
+        rating: 0,
+        notes: 'Bag photo logged (no date listed in table)',
+        photo: ''
+      },
+      {
+        id: 'log-21',
+        dateOpened: '2026-11-22',
+        coffee: 'Fresh Roasted Coffee - Hawaiian Kona',
+        bagSize: 12,
+        bagUnit: 'oz',
+        flavorNotes: ['Smooth'],
+        intensity: 4,
+        grind: 4,
+        drinkProfile: 'Espresso',
+        dialInNote: '3.0 moved to 4',
+        cost: '',
+        rating: 0,
+        notes: 'Smoothest at 4.0 settings. Good Long and good Coffee. Really good Espresso.',
+        photo: ''
+      }
+    ];
+
+    let entries = [];
+    let caffeineLogs = [];
+    let viewMode = localStorage.getItem(VIEW_MODE_KEY) || 'cards';
+    let lastServerHash = '';
+    let formFlavors = [];
+    let formRating = 0;
+    let formIntensity = 3;
+    let formPhotoDataUrl = '';
+    let formAttributes = {
+      singleOrigin: false,
+      organic: false,
+      moldPesticideTested: false
+    };
+    let pendingDeleteId = null;
+    let quickPhotoTargetId = null;
+    let batchPhotoItems = [];
+    let mostFrequentCoffeeKey = '';
+
+    function normalizeCoffeeBrandKey(name) {
+      const clean = String(name || '').trim().toLowerCase();
+      if (!clean) return '';
+      // Group variants of the same core roast/brand together (e.g. "Lavazza" & "Lavazza - Espresso Italiano")
+      if (clean === 'lavazza' || clean.startsWith('lavazza -')) return 'lavazza - espresso italiano';
+      return clean;
+    }
+
+    function getMostFrequentCoffeeStats() {
+      const groups = new Map();
+      entries.forEach(item => {
+        const rawName = String(item.coffee || '').trim();
+        if (!rawName) return;
+        const key = normalizeCoffeeBrandKey(rawName);
+        if (!groups.has(key)) {
+          groups.set(key, {
+            key,
+            displayName: rawName,
+            count: 0,
+            totalOz: 0,
+            totalSpend: 0,
+            lastDate: ''
+          });
+        }
+        const g = groups.get(key);
+        g.count += 1;
+        g.totalOz += convertToOunces(item.bagSize, item.bagUnit);
+        const c = parseFloat(item.cost);
+        if (!isNaN(c) && c > 0) g.totalSpend += c;
+        if (rawName.length > g.displayName.length) g.displayName = rawName;
+        if ((item.dateOpened || '') > g.lastDate) g.lastDate = item.dateOpened || '';
+      });
+
+      const ranked = Array.from(groups.values()).sort(
+        (a, b) => b.count - a.count || b.totalOz - a.totalOz || b.lastDate.localeCompare(a.lastDate)
+      );
+      return ranked[0] || null;
+    }
+
+    function inferAttributesFromEntry(item) {
+      const text = [item.coffee || '', (item.flavorNotes || []).join(' '), item.notes || ''].join(' ').toLowerCase();
+      return {
+        singleOrigin: item.singleOrigin !== undefined ? Boolean(item.singleOrigin) : text.includes('single origin'),
+        organic: item.organic !== undefined ? Boolean(item.organic) : text.includes('organic'),
+        moldPesticideTested: item.moldPesticideTested !== undefined
+          ? Boolean(item.moldPesticideTested)
+          : (text.includes('mold') || text.includes('mycotoxin') || text.includes('pesticide'))
+      };
+    }
+
+    function renderAttributeBadgesHtml(item) {
+      const attrs = inferAttributesFromEntry(item);
+      const badges = [];
+      if (attrs.singleOrigin) badges.push('<span class="attr-badge origin">Single Origin</span>');
+      if (attrs.organic) badges.push('<span class="attr-badge organic">Organic</span>');
+      if (attrs.moldPesticideTested) badges.push('<span class="attr-badge tested">Mold/Pesticide Tested</span>');
+      return badges.length ? `<div class="attr-badges-row">${badges.join('')}</div>` : '';
+    }
+
+    // --- Utility Helpers ---
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDisplayDate(isoDate, customLabel = '') {
+      if (customLabel) return customLabel;
+      if (!isoDate) return '—';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      const month = parseInt(parts[1], 10);
+      const day = parseInt(parts[2], 10);
+      const year = parts[0];
+      return `${month}/${day}/${year}`;
+    }
+
+    function convertToOunces(size, unit) {
+      const val = parseFloat(size);
+      if (isNaN(val) || val <= 0) return 0;
+      switch ((unit || 'oz').toLowerCase()) {
+        case 'lb': return val * 16;
+        case 'g': return val / 28.349523125;
+        case 'kg': return (val * 1000) / 28.349523125;
+        case 'oz':
+        default: return val;
+      }
+    }
+
+    function getAuthHeaders() {
+      const headers = { 'Content-Type': 'application/json' };
+      const token = localStorage.getItem(TOKEN_KEY);
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      return headers;
+    }
+
+    function setSyncPill(state, label) {
+      const pill = document.getElementById('sync-status-pill');
+      const textEl = document.getElementById('sync-status-text');
+      if (!pill || !textEl) return;
+      pill.classList.remove('synced', 'offline', 'auth');
+      pill.classList.add(state);
+      textEl.textContent = label;
+    }
+
+    function computeHash(data) {
+      try {
+        return JSON.stringify(data);
+      } catch (e) {
+        return String(Date.now());
+      }
+    }
+
+    function renderStarsHtml(rating) {
+      const r = parseInt(rating, 10) || 0;
+      if (r <= 0) return '';
+      let stars = '';
+      for (let i = 1; i <= 5; i++) {
+        stars += i <= r ? '<span>★</span>' : '<span class="star-empty">★</span>';
+      }
+      return `<div class="star-display" title="${r} out of 5 stars">${stars}</div>`;
+    }
+
+    function renderBeanMeterHtml(intensity) {
+      const level = parseInt(intensity, 10) || 3;
+      let dots = '';
+      for (let i = 1; i <= 5; i++) {
+        dots += `<span class="bean-dot ${i <= level ? 'filled' : ''}" title="Intensity ${level}/5">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+            <ellipse cx="12" cy="12" rx="7" ry="10" transform="rotate(-25 12 12)"/>
+          </svg>
+        </span>`;
+      }
+      return `<div class="bean-meter">${dots}<span style="font-size:0.74rem;font-weight:700;color:var(--text-secondary);margin-left:4px;">${level}/5</span></div>`;
+    }
+
+    function isOnlyOldSeedData(list) {
+      if (!Array.isArray(list) || list.length === 0) return true;
+      return list.every(item => typeof item.id === 'string' && item.id.startsWith('seed-'));
+    }
+
+    function mergeImportedWithExisting(existingList) {
+      if (!Array.isArray(existingList) || existingList.length === 0) {
+        return JSON.parse(JSON.stringify(STARTER_ENTRIES));
+      }
+      // Keep any custom user-added entries (excluding old 3-row 'seed-' placeholders)
+      const customEntries = existingList.filter(item => {
+        const id = String(item.id || '');
+        return !id.startsWith('seed-') && !id.startsWith('log-');
+      });
+      // Preserve any edits/photos/costs already saved on 'log-XX' entries
+      const existingById = new Map(existingList.map(item => [item.id, item]));
+      const mergedStarter = STARTER_ENTRIES.map(seedItem => {
+        return existingById.has(seedItem.id) ? existingById.get(seedItem.id) : JSON.parse(JSON.stringify(seedItem));
+      });
+      return [...mergedStarter, ...customEntries];
+    }
+
+    async function restoreAllImportedEntries() {
+      entries = mergeImportedWithExisting(entries);
+      renderAll();
+      await pushToServer(entries);
+      showToast(`Loaded all ${entries.length} coffee entries`);
+    }
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length >= STARTER_ENTRIES.length) return parsed;
+          if (Array.isArray(parsed) && parsed.length > 0) return mergeImportedWithExisting(parsed);
+        }
+        // Check legacy storage keys for any custom user entries beyond the 3 initial seeds
+        for (const legacyKey of LEGACY_STORAGE_KEYS) {
+          const legacyRaw = localStorage.getItem(legacyKey);
+          if (legacyRaw) {
+            const legacyParsed = JSON.parse(legacyRaw);
+            if (Array.isArray(legacyParsed)) {
+              return mergeImportedWithExisting(legacyParsed);
+            }
+          }
+        }
+        return null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveLocalCache(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        console.warn('localStorage quota exceeded:', e);
+      }
+    }
+
+    async function pushToServer(data) {
+      saveLocalCache(data);
+      try {
+        const res = await fetch('/api/data', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify(data)
+        });
+        if (res.status === 401) {
+          setSyncPill('auth', 'Auth Required');
+          return false;
+        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        lastServerHash = computeHash(data);
+        setSyncPill('synced', 'Unraid LAN Synced');
+        return true;
+      } catch (err) {
+        setSyncPill('offline', 'Local Offline Mode');
+        return false;
+      }
+    }
+
+    async function pullFromServer(isInitial = false) {
+      // Do not overwrite form state if user is currently editing a modal
+      if (!isInitial && document.getElementById('entry-modal').classList.contains('open')) {
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/data', {
+          method: 'GET',
+          headers: getAuthHeaders(),
+          cache: 'no-store'
+        });
+
+        if (res.status === 401) {
+          setSyncPill('auth', 'Auth Required');
+          if (isInitial) {
+            const cached = loadLocalCache();
+            entries = cached || JSON.parse(JSON.stringify(STARTER_ENTRIES));
+            renderAll();
+          }
+          return;
+        }
+
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+
+        const serverData = await res.json();
+        if (!Array.isArray(serverData)) throw new Error('Invalid server response');
+
+        const cached = loadLocalCache();
+        const hasAllImported = serverData.some(item => String(item.id || '').startsWith('log-'));
+
+        if (isInitial && (serverData.length === 0 || isOnlyOldSeedData(serverData) || !hasAllImported)) {
+          // Merge all 21 imported entries with any custom rows already on Unraid
+          const merged = mergeImportedWithExisting(serverData.length > 0 ? serverData : (cached || []));
+          entries = merged;
+          renderAll();
+          await pushToServer(entries);
+          return;
+        }
+
+        const incomingHash = computeHash(serverData);
+        if (incomingHash !== lastServerHash) {
+          entries = serverData;
+          lastServerHash = incomingHash;
+          saveLocalCache(entries);
+          renderAll();
+          if (!isInitial) {
+            showToast('Updated from Unraid server');
+          }
+        }
+        setSyncPill('synced', 'Unraid LAN Synced');
+      } catch (err) {
+        if (isInitial) {
+          const cached = loadLocalCache();
+          if (cached && cached.length > 0) {
+            entries = cached;
+          } else {
+            entries = JSON.parse(JSON.stringify(STARTER_ENTRIES));
+            saveLocalCache(entries);
+          }
+          renderAll();
+        }
+        setSyncPill('offline', 'Local Offline Mode');
+      }
+    }
+
+    async function manualSync() {
+      setSyncPill('offline', 'Syncing...');
+      await pullFromServer(false);
+      await pullCaffeineFromServer();
+      if (document.getElementById('sync-status-pill').classList.contains('synced')) {
+        showToast('Synced with Unraid LAN');
+      } else if (document.getElementById('sync-status-pill').classList.contains('auth')) {
+        openTokenModal();
+      } else {
+        showToast('Server unreachable — using local storage');
+      }
+    }
+
+    // --- Apple Health Caffeine Sync ---
+    function getTodayIsoLocal() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    async function pullCaffeineFromServer() {
+      try {
+        const res = await fetch('/api/caffeine', {
+          method: 'GET',
+          headers: getAuthHeaders(),
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          caffeineLogs = data;
+          localStorage.setItem(CAFFEINE_STORAGE_KEY, JSON.stringify(caffeineLogs));
+          renderCaffeineBar();
+        }
+      } catch (e) {
+        try {
+          const raw = localStorage.getItem(CAFFEINE_STORAGE_KEY);
+          if (raw) caffeineLogs = JSON.parse(raw);
+        } catch (err) {}
+        renderCaffeineBar();
+      }
+    }
+
+    async function logQuickEspressoShot() {
+      const today = getTodayIsoLocal();
+      const idx = caffeineLogs.findIndex(c => c.date === today);
+      const currentShots = idx !== -1 ? (parseFloat(caffeineLogs[idx].shots) || Math.round((parseFloat(caffeineLogs[idx].mg) || 0) / 250)) : 0;
+      const newShots = Math.round((currentShots + 1) * 10) / 10;
+      const newMg = Math.round(newShots * 250);
+      const entry = { date: today, mg: newMg, shots: newShots, source: 'Manual / Quick Log' };
+
+      if (idx !== -1) caffeineLogs[idx] = entry;
+      else caffeineLogs.unshift(entry);
+
+      localStorage.setItem(CAFFEINE_STORAGE_KEY, JSON.stringify(caffeineLogs));
+      renderCaffeineBar();
+
+      try {
+        await fetch('/api/caffeine', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify(entry)
+        });
+        showToast(`Logged +1 4oz espresso (${newShots} × 4oz = ${newMg.toLocaleString()} mg today)`);
+      } catch (e) {
+        showToast(`Saved locally (${newShots} × 4oz = ${newMg.toLocaleString()} mg today)`);
+      }
+    }
+
+    function renderCaffeineBar() {
+      const today = getTodayIsoLocal();
+      const byDate = new Map(caffeineLogs.map(item => [item.date, item]));
+      const todayItem = byDate.get(today) || { mg: 0, shots: 0 };
+
+      const badge = document.getElementById('caffeine-today-badge');
+      const sub = document.getElementById('caffeine-summary-sub');
+      const strip = document.getElementById('caffeine-days-strip');
+      if (!badge || !sub || !strip) return;
+
+      const todayServes = todayItem.shots && todayItem.shots > 0
+        ? Math.round(todayItem.shots * 10) / 10
+        : Math.round(((todayItem.mg || 0) / 250) * 10) / 10;
+      const todayDisplayMg = todayServes > 0 ? Math.round(todayServes * 250) : Math.round(todayItem.mg || 0);
+      badge.textContent = `${todayServes} × 4oz espresso${todayServes === 1 ? '' : 's'} (${todayDisplayMg.toLocaleString()} mg)`;
+
+      function calcWindowStats(daysBack) {
+        let totalMg = 0;
+        let totalServes = 0;
+        let active = 0;
+        for (let offset = daysBack - 1; offset >= 0; offset--) {
+          const d = new Date();
+          d.setDate(d.getDate() - offset);
+          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          const rec = byDate.get(iso);
+          if (!rec) continue;
+          const serves = rec.shots && rec.shots > 0
+            ? Math.round(rec.shots * 10) / 10
+            : Math.round(((rec.mg || 0) / 250) * 10) / 10;
+          const mg = serves > 0 ? Math.round(serves * 250) : Math.round(rec.mg || 0);
+          if (serves > 0 || mg > 0) {
+            totalMg += mg;
+            totalServes += serves;
+            active++;
+          }
+        }
+        return {
+          active,
+          avgMg: active > 0 ? Math.round(totalMg / active) : 0,
+          avgServes: active > 0 ? (totalServes / active).toFixed(1) : '0.0'
+        };
+      }
+
+      const stats7 = calcWindowStats(7);
+      const stats30 = calcWindowStats(30);
+
+      const el7Val = document.getElementById('caffeine-7d-val');
+      const el7Sub = document.getElementById('caffeine-7d-sub');
+      const el30Val = document.getElementById('caffeine-30d-val');
+      const el30Sub = document.getElementById('caffeine-30d-sub');
+
+      if (el7Val && el7Sub) {
+        el7Val.textContent = stats7.active > 0 ? `${stats7.avgMg.toLocaleString()} mg / day` : '—';
+        el7Sub.textContent = stats7.active > 0
+          ? `${stats7.avgServes} × 4oz/day (${stats7.active}d logged)`
+          : 'No logs in last 7 days';
+      }
+      if (el30Val && el30Sub) {
+        el30Val.textContent = stats30.active > 0 ? `${stats30.avgMg.toLocaleString()} mg / day` : '—';
+        el30Sub.textContent = stats30.active > 0
+          ? `${stats30.avgServes} × 4oz/day (${stats30.active}d logged)`
+          : 'No logs in last 30 days';
+      }
+
+      // Build last 5 days strip
+      const pills = [];
+      for (let offset = 4; offset >= 0; offset--) {
+        const d = new Date();
+        d.setDate(d.getDate() - offset);
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const label = offset === 0 ? 'Today' : `${d.getMonth() + 1}/${d.getDate()}`;
+        const rec = byDate.get(iso);
+        const serves = rec
+          ? (rec.shots && rec.shots > 0 ? Math.round(rec.shots * 10) / 10 : Math.round(((rec.mg || 0) / 250) * 10) / 10)
+          : 0;
+        const mg = serves > 0 ? Math.round(serves * 250) : (rec ? Math.round(rec.mg) : 0);
+        pills.push(`
+          <div class="caffeine-day-pill ${offset === 0 ? 'today' : ''}">
+            <div class="caffeine-day-date">${label}</div>
+            <div class="caffeine-day-val">${serves > 0 ? serves + ' × 4oz' : '—'}</div>
+            <div class="caffeine-day-sub">${mg > 0 ? mg.toLocaleString() + ' mg' : '0 mg'}</div>
+          </div>
+        `);
+      }
+      strip.innerHTML = pills.join('');
+
+      // Daily target bar (750 mg = 3 x 4oz espressos)
+      const targetMg = 1500;
+      const pct = Math.min(100, Math.round((todayDisplayMg / targetMg) * 100));
+      const fillEl = document.getElementById('caffeine-target-fill');
+      const targetLblEl = document.getElementById('caffeine-target-label');
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (targetLblEl) targetLblEl.textContent = `${pct}% of ${targetMg.toLocaleString()} mg daily target`;
+
+      // 14-day intake sparkline
+      const sparkEl = document.getElementById('caffeine-14d-spark');
+      const sparkSubEl = document.getElementById('caffeine-14d-sub');
+      if (sparkEl) {
+        const bars = [];
+        let maxMg = 1500;
+        let peakMg = 0;
+        const points = [];
+        for (let offset = 13; offset >= 0; offset--) {
+          const d = new Date();
+          d.setDate(d.getDate() - offset);
+          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          const rec = byDate.get(iso);
+          const serves = rec
+            ? (rec.shots && rec.shots > 0 ? Math.round(rec.shots * 10) / 10 : Math.round(((rec.mg || 0) / 250) * 10) / 10)
+            : 0;
+          const mg = serves > 0 ? Math.round(serves * 250) : (rec ? Math.round(rec.mg || 0) : 0);
+          if (mg > maxMg) maxMg = mg;
+          if (mg > peakMg) peakMg = mg;
+          points.push({ mg, isToday: offset === 0, isRecent: offset < 7 });
+        }
+        points.forEach((pt, idx) => {
+          const h = pt.mg > 0 ? Math.max(5, Math.round((pt.mg / maxMg) * 30)) : 3;
+          const y = 33 - h;
+          const x = 2 + idx * 10;
+          const fill = pt.isToday ? '#e11d48' : (pt.mg === 0 ? 'var(--border-subtle)' : (pt.isRecent ? 'var(--accent-gold)' : '#cbb8a6'));
+          bars.push(`<rect x="${x}" y="${y}" width="6" height="${h}" rx="2" fill="${fill}"></rect>`);
+        });
+        sparkEl.innerHTML = bars.join('');
+        if (sparkSubEl) {
+          sparkSubEl.textContent = peakMg > 0 ? `14d peak: ${peakMg.toLocaleString()} mg (${(peakMg / 250).toFixed(1)} × 4oz)` : 'No logs in last 14 days';
+        }
+      }
+
+      sub.textContent = stats30.active > 0
+        ? `Source: ${todayItem.source || 'Apple Health'} · Auto-syncing daily intake`
+        : 'Ready for Apple Health Shortcut sync (POST /api/caffeine)';
+    }
+
+    function toggleDarkRoast() {
+      const isDark = document.body.classList.toggle('dark-roast');
+      localStorage.setItem('coffee_tracker_dark_roast', isDark ? '1' : '0');
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.textContent = isDark ? '☀️ Light Cream' : '🌓 Dark Roast';
+    }
+
+    (function initDarkRoast() {
+      if (localStorage.getItem('coffee_tracker_dark_roast') === '1') {
+        document.body.classList.add('dark-roast');
+        window.addEventListener('DOMContentLoaded', () => {
+          const btn = document.getElementById('theme-toggle-btn');
+          if (btn) btn.textContent = '☀️ Light Cream';
+        });
+      }
+    })();
+
+    // --- Roaster & Coffee Name Helpers ---
+    function getCoffeeParts(item) {
+      if (!item) return { roaster: '', coffeeName: '' };
+      if (item.roaster !== undefined || item.coffeeName !== undefined) {
+        return {
+          roaster: String(item.roaster || '').trim(),
+          coffeeName: String(item.coffeeName || '').trim()
+        };
+      }
+      const raw = String(item.coffee || item.name || '').trim();
+      const idx = raw.indexOf(' - ');
+      if (idx !== -1) {
+        return {
+          roaster: raw.slice(0, idx).trim(),
+          coffeeName: raw.slice(idx + 3).trim()
+        };
+      }
+      return { roaster: '', coffeeName: raw };
+    }
+
+    function getUniqueRoasters() {
+      const seen = new Map();
+      entries.forEach(e => {
+        const { roaster } = getCoffeeParts(e);
+        if (roaster && !seen.has(roaster.toLowerCase())) {
+          seen.set(roaster.toLowerCase(), roaster);
+        }
+      });
+      return Array.from(seen.values()).sort((a, b) => a.localeCompare(b));
+    }
+
+    function getUniqueCoffeeNames(roasterFilter = '') {
+      const rKey = roasterFilter.trim().toLowerCase();
+      const matching = new Map();
+      const all = new Map();
+      entries.forEach(e => {
+        const { roaster, coffeeName } = getCoffeeParts(e);
+        if (!coffeeName) return;
+        const key = coffeeName.toLowerCase();
+        if (!all.has(key)) all.set(key, coffeeName);
+        if (rKey && roaster.toLowerCase() === rKey && !matching.has(key)) {
+          matching.set(key, coffeeName);
+        }
+      });
+      const source = (rKey && matching.size > 0) ? matching : all;
+      return Array.from(source.values()).sort((a, b) => a.localeCompare(b));
+    }
+
+    function onRoasterComboInput() {
+      openComboDropdown('roaster');
+    }
+
+    function openComboDropdown(type) {
+      const otherType = type === 'roaster' ? 'coffee' : 'roaster';
+      const otherMenu = document.getElementById(`combo-menu-${otherType}`);
+      if (otherMenu) otherMenu.classList.add('hidden');
+
+      const input = document.getElementById(type === 'roaster' ? 'field-roaster' : 'field-coffee-name');
+      const menu = document.getElementById(`combo-menu-${type}`);
+      if (!input || !menu) return;
+
+      const query = input.value.trim().toLowerCase();
+      const rawOptions = type === 'roaster'
+        ? getUniqueRoasters()
+        : getUniqueCoffeeNames(document.getElementById('field-roaster')?.value || '');
+
+      // Sort starts-with matches first, then contains matches
+      const filtered = query
+        ? rawOptions
+            .filter(opt => opt.toLowerCase().includes(query))
+            .sort((a, b) => {
+              const aStarts = a.toLowerCase().startsWith(query) ? 0 : 1;
+              const bStarts = b.toLowerCase().startsWith(query) ? 0 : 1;
+              return aStarts - bStarts || a.localeCompare(b);
+            })
+        : rawOptions;
+
+      if (filtered.length === 0) {
+        const emptyMsg = rawOptions.length === 0
+          ? (type === 'roaster' ? 'No roasters saved yet — type a new roaster' : 'No coffees saved yet — type a new coffee')
+          : `New ${type === 'roaster' ? 'roaster' : 'coffee'}: "${escapeHtml(input.value.trim())}"`;
+        menu.innerHTML = `<div class="combo-empty">${emptyMsg}</div>`;
+      } else {
+        menu.innerHTML = filtered
+          .map(val => `<button type="button" class="combo-option" data-value="${escapeHtml(val)}" onmousedown="event.preventDefault(); selectComboOption('${type}', this.dataset.value)">${escapeHtml(val)}</button>`)
+          .join('');
+      }
+      menu.classList.remove('hidden');
+    }
+
+    function selectComboOption(type, value) {
+      const input = document.getElementById(type === 'roaster' ? 'field-roaster' : 'field-coffee-name');
+      const menu = document.getElementById(`combo-menu-${type}`);
+      if (input) input.value = value;
+      if (menu) menu.classList.add('hidden');
+    }
+
+    function populateCoffeeDatalists() {
+      const rMenu = document.getElementById('combo-menu-roaster');
+      const cMenu = document.getElementById('combo-menu-coffee');
+      if (rMenu) rMenu.classList.add('hidden');
+      if (cMenu) cMenu.classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#combo-wrap-roaster')) {
+        document.getElementById('combo-menu-roaster')?.classList.add('hidden');
+      }
+      if (!e.target.closest('#combo-wrap-coffee')) {
+        document.getElementById('combo-menu-coffee')?.classList.add('hidden');
+      }
+    });
+
+    function getFullCoffeeLabel(item) {
+      const { roaster, coffeeName } = getCoffeeParts(item);
+      if (roaster && coffeeName) return `${roaster} - ${coffeeName}`;
+      return coffeeName || roaster || '';
+    }
+
+    // --- KPI Analytics ---
+    function updateKPIs() {
+      document.getElementById('kpi-total-bags').textContent = entries.length;
+
+      const namedCount = entries.filter(e => getFullCoffeeLabel(e).trim()).length;
+      document.getElementById('kpi-bags-sub').textContent = `${namedCount} named · ${entries.length - namedCount} in-progress`;
+
+      // Weight & Consumption Pace
+      let totalOz = 0;
+      const datedEntries = [];
+      entries.forEach(e => {
+        const oz = convertToOunces(e.bagSize, e.bagUnit);
+        totalOz += oz;
+        if (e.dateOpened) {
+          datedEntries.push({ date: new Date(e.dateOpened + 'T00:00:00'), oz });
+        }
+      });
+
+      const totalLbs = totalOz / 16;
+      document.getElementById('kpi-total-weight').textContent = `${totalLbs.toFixed(2)} lb`;
+
+      datedEntries.sort((a, b) => a.date - b.date);
+      let paceText = 'Pace: —';
+      if (datedEntries.length >= 2 && totalOz > 0) {
+        const firstDate = datedEntries[0].date;
+        const lastDate = datedEntries[datedEntries.length - 1].date;
+        const daysSpan = Math.max(1, Math.round((lastDate - firstDate) / (1000 * 60 * 60 * 24)));
+        // Exclude newest open bag's full weight from consumed total for realistic daily pace
+        const consumedOz = Math.max(0, totalOz - datedEntries[datedEntries.length - 1].oz);
+        const ozPerDay = (consumedOz > 0 ? consumedOz : totalOz) / daysSpan;
+        const gPerDay = ozPerDay * 28.3495;
+        paceText = `Pace: ${ozPerDay.toFixed(2)} oz/day (${gPerDay.toFixed(0)} g/day)`;
+      }
+      document.getElementById('kpi-pace-sub').textContent = `${totalOz.toFixed(1)} oz total · ${paceText}`;
+
+      // Spend & Unit Economics (18g double shot = 0.63493 oz)
+      let totalSpend = 0;
+      let pricedWeightOz = 0;
+      let pricedSpend = 0;
+      entries.forEach(e => {
+        const c = parseFloat(e.cost);
+        const oz = convertToOunces(e.bagSize, e.bagUnit);
+        if (!isNaN(c) && c > 0) {
+          totalSpend += c;
+          if (oz > 0) {
+            pricedSpend += c;
+            pricedWeightOz += oz;
+          }
+        }
+      });
+
+      document.getElementById('kpi-total-spend').textContent = `$${totalSpend.toFixed(2)}`;
+      if (pricedWeightOz > 0) {
+        const avgPerOz = pricedSpend / pricedWeightOz;
+        const avgPerShot = avgPerOz * 0.63493;
+        document.getElementById('kpi-cost-sub').textContent = `Avg: $${avgPerOz.toFixed(2)}/oz · $${avgPerShot.toFixed(2)}/18g shot`;
+      } else {
+        document.getElementById('kpi-cost-sub').textContent = 'Avg: — / oz · — / 18g shot';
+      }
+
+      // Most Frequently Purchased Coffee Bag
+      const topBag = getMostFrequentCoffeeStats();
+      const pillsEl = document.getElementById('kpi-house-pills');
+      if (topBag && topBag.count > 0) {
+        mostFrequentCoffeeKey = topBag.key;
+        const sharePct = entries.length > 0 ? Math.round((topBag.count / entries.length) * 100) : 0;
+        const totalLbs = (topBag.totalOz / 16).toFixed(1);
+        document.getElementById('kpi-favorite-name').textContent = topBag.displayName;
+        if (pillsEl) {
+          pillsEl.innerHTML = `
+            <span class="house-stat-pill">🏆 ${topBag.count}× Purchased (${sharePct}%)</span>
+            ${topBag.totalOz > 0 ? `<span class="house-stat-pill">⚖️ ${totalLbs} lb total</span>` : ''}
+            <span class="house-stat-pill">💵 $${topBag.totalSpend.toFixed(2)} spent</span>
+          `;
+        }
+        document.getElementById('kpi-favorite-sub').textContent = topBag.lastDate
+          ? `Last opened ${formatDisplayDate(topBag.lastDate)}`
+          : 'Your #1 repeat coffee bag';
+      } else {
+        mostFrequentCoffeeKey = '';
+        document.getElementById('kpi-favorite-name').textContent = '—';
+        if (pillsEl) pillsEl.innerHTML = '';
+        document.getElementById('kpi-favorite-sub').textContent = 'Log bags to see your house staple';
+      }
+    }
+
+    function updateFlavorFilterOptions() {
+      const sel = document.getElementById('flavor-filter-select');
+      if (!sel) return;
+      const currentVal = sel.value;
+      const tagSet = new Set();
+      entries.forEach(e => {
+        (e.flavorNotes || []).forEach(tag => {
+          if (tag && tag.trim()) tagSet.add(tag.trim());
+        });
+      });
+      const sortedTags = Array.from(tagSet).sort((a, b) => a.localeCompare(b));
+      sel.innerHTML = '<option value="">All Flavor Notes</option>' +
+        sortedTags.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+      if (sortedTags.includes(currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
+    function getFilteredAndSortedEntries() {
+      const searchEl = document.getElementById('search-input');
+      const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+      const flavorFilter = document.getElementById('flavor-filter-select') ? document.getElementById('flavor-filter-select').value : '';
+      const attrFilter = document.getElementById('attr-filter-select') ? document.getElementById('attr-filter-select').value : '';
+      const sortEl = document.getElementById('sort-select');
+      const sortMode = sortEl ? sortEl.value : 'date-desc';
+
+      // Update table sort indicators
+      document.getElementById('sort-arrow-date').textContent = sortMode === 'date-desc' ? '↓' : (sortMode === 'date-asc' ? '↑' : '');
+      document.getElementById('sort-arrow-size').textContent = sortMode === 'size-desc' ? '↓' : (sortMode === 'size-asc' ? '↑' : '');
+      document.getElementById('sort-arrow-cost').textContent = sortMode === 'cost-desc' ? '↓' : (sortMode === 'cost-asc' ? '↑' : '');
+
+      let filtered = entries.filter(item => {
+        if (attrFilter === 'mostFrequent') {
+          if (!mostFrequentCoffeeKey || normalizeCoffeeBrandKey(getFullCoffeeLabel(item)) !== mostFrequentCoffeeKey) return false;
+        } else if (attrFilter) {
+          const attrs = inferAttributesFromEntry(item);
+          if (!attrs[attrFilter]) return false;
+        }
+        if (flavorFilter) {
+          const itemTags = (item.flavorNotes || []).map(t => t.toLowerCase());
+          if (!itemTags.includes(flavorFilter.toLowerCase())) return false;
+        }
+        if (!q) return true;
+        const parts = getCoffeeParts(item);
+        const fullLabel = getFullCoffeeLabel(item);
+        const attrs = inferAttributesFromEntry(item);
+        const attrWords = [
+          attrs.singleOrigin ? 'single origin' : '',
+          attrs.organic ? 'organic' : '',
+          attrs.moldPesticideTested ? 'mold mycotoxin pesticide tested' : ''
+        ].join(' ');
+        const hay = [
+          parts.roaster,
+          parts.coffeeName,
+          fullLabel,
+          attrWords,
+          item.dateOpened,
+          item.dateLabel,
+          formatDisplayDate(item.dateOpened, item.dateLabel),
+          (item.flavorNotes || []).join(' '),
+          item.drinkProfile,
+          item.dialInNote,
+          item.notes
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+
+      filtered.sort((a, b) => {
+        switch (sortMode) {
+          case 'date-asc':
+            return (a.dateOpened || '').localeCompare(b.dateOpened || '');
+          case 'date-desc':
+            return (b.dateOpened || '').localeCompare(a.dateOpened || '');
+          case 'size-desc':
+            return convertToOunces(b.bagSize, b.bagUnit) - convertToOunces(a.bagSize, a.bagUnit);
+          case 'size-asc':
+            return convertToOunces(a.bagSize, a.bagUnit) - convertToOunces(b.bagSize, b.bagUnit);
+          case 'cost-desc':
+            return (parseFloat(b.cost) || -1) - (parseFloat(a.cost) || -1);
+          case 'cost-asc':
+            return (parseFloat(a.cost) || 999999) - (parseFloat(b.cost) || 999999);
+          case 'rating-desc':
+            return (b.rating || 0) - (a.rating || 0);
+          default:
+            return 0;
+        }
+      });
+
+      return filtered;
+    }
+
+    function cycleColumnSort(col) {
+      const sel = document.getElementById('sort-select');
+      if (col === 'date') {
+        sel.value = sel.value === 'date-desc' ? 'date-asc' : 'date-desc';
+      } else if (col === 'size') {
+        sel.value = sel.value === 'size-desc' ? 'size-asc' : 'size-desc';
+      } else if (col === 'cost') {
+        sel.value = sel.value === 'cost-desc' ? 'cost-asc' : 'cost-desc';
+      }
+      renderEntries();
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      localStorage.setItem(VIEW_MODE_KEY, mode);
+      const tableBtn = document.getElementById('btn-view-table');
+      const cardsBtn = document.getElementById('btn-view-cards');
+      if (tableBtn) tableBtn.classList.toggle('active', mode === 'table');
+      if (cardsBtn) cardsBtn.classList.toggle('active', mode === 'cards');
+      renderEntries();
+    }
+
+    function renderEntries() {
+      const list = getFilteredAndSortedEntries();
+      const tableSection = document.getElementById('table-view-section');
+      const cardsSection = document.getElementById('cards-view-section');
+      const emptySection = document.getElementById('empty-state');
+
+      if (list.length === 0) {
+        tableSection.classList.add('hidden');
+        cardsSection.classList.add('hidden');
+        emptySection.classList.remove('hidden');
+        return;
+      }
+
+      emptySection.classList.add('hidden');
+
+      if (viewMode === 'table') {
+        tableSection.classList.remove('hidden');
+        cardsSection.classList.add('hidden');
+        renderTableRows(list);
+      } else {
+        tableSection.classList.add('hidden');
+        cardsSection.classList.remove('hidden');
+        renderCards(list);
+      }
+    }
+
+    function getRoasterBadgeStyle(roaster) {
+      const palettes = [
+        { bg: '#efe6dd', fg: '#5c3a21' },
+        { bg: '#e5edf7', fg: '#1e4976' },
+        { bg: '#f6e7e6', fg: '#7a2824' },
+        { bg: '#e7f3ec', fg: '#1d5e3a' },
+        { bg: '#f3ead8', fg: '#7c4d12' },
+        { bg: '#ede8f5', fg: '#4c3575' }
+      ];
+      let hash = 0;
+      for (let i = 0; i < roaster.length; i++) {
+        hash = ((hash << 5) - hash) + roaster.charCodeAt(i);
+        hash |= 0;
+      }
+      return palettes[Math.abs(hash) % palettes.length];
+    }
+
+    function renderGrindGaugeHtml(grindVal) {
+      const num = parseFloat(grindVal);
+      if (isNaN(num)) return '';
+      const clamped = Math.max(1, Math.min(7, num));
+      const pct = Math.round(((clamped - 1) / 6) * 100);
+      const label = num <= 2.5 ? 'Extra Fine' : (num <= 3.5 ? 'Fine' : (num <= 4.5 ? 'Medium' : 'Coarse'));
+      return `
+        <div class="grind-gauge-wrap" title="Grind setting ${escapeHtml(grindVal)} on 1–7 scale">
+          <div class="grind-gauge-labels">
+            <span>Grind ${escapeHtml(grindVal)}</span>
+            <span style="color:var(--text-muted);font-weight:600;">${label}</span>
+          </div>
+          <div class="grind-gauge-track">
+            <div class="grind-gauge-dot" style="left:${pct}%;"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTableRows(list) {
+      const tbody = document.getElementById('entries-tbody');
+      tbody.innerHTML = list.map(item => {
+        const sizeVal = parseFloat(item.bagSize);
+        const hasSize = !isNaN(sizeVal) && sizeVal > 0;
+        const oz = convertToOunces(item.bagSize, item.bagUnit);
+
+        const costVal = parseFloat(item.cost);
+        const hasCost = !isNaN(costVal) && costVal > 0;
+        const perOz = (hasCost && oz > 0) ? (costVal / oz) : null;
+
+        const flavorsHtml = (item.flavorNotes && item.flavorNotes.length > 0)
+          ? item.flavorNotes.map(f => `<span class="flavor-tag">${escapeHtml(f)}</span>`).join('')
+          : '<span style="color:var(--text-muted);font-size:0.8rem;">—</span>';
+
+        const photoHtml = item.photo
+          ? `<button type="button" class="bag-thumb-btn" onclick="openLightbox('${item.id}')" title="View full photo">
+               <img src="${item.photo}" alt="${escapeHtml(item.coffee || 'Coffee bag')}" />
+             </button>`
+          : `<button type="button" class="btn btn-secondary btn-sm" onclick="triggerQuickRowPhoto('${item.id}')" title="One-tap upload or snap bag photo">+ Photo</button>`;
+
+        const dialInExtraHtml = item.dialInNote
+          ? `<span class="meta-chip" style="background:var(--accent-gold-bg);color:#8a4b08;">Setting: ${escapeHtml(item.dialInNote)}</span>`
+          : '';
+
+        const parts = getCoffeeParts(item);
+        const fullLabel = getFullCoffeeLabel(item);
+        const isMostFrequent = mostFrequentCoffeeKey && normalizeCoffeeBrandKey(fullLabel) === mostFrequentCoffeeKey;
+        const houseCrownHtml = isMostFrequent
+          ? `<span class="top-bag-badge" title="Your most frequently purchased coffee">🏆 #1 House Staple</span>`
+          : '';
+
+        const newestDate = entries.reduce((max, e) => (e.dateOpened && e.dateOpened > max ? e.dateOpened : max), '');
+        const isActiveBag = Boolean(item.dateOpened && item.dateOpened === newestDate);
+        const roasterStyle = parts.roaster ? getRoasterBadgeStyle(parts.roaster) : null;
+        // ~18g (0.635 oz) per 4oz double espresso
+        const perShot = (hasCost && oz > 0) ? (costVal / (oz / 0.635)) : null;
+
+        return `
+          <tr class="${isMostFrequent ? 'most-frequent-row' : ''} ${isActiveBag ? 'active-bag-row' : ''}">
+            <td class="date-cell">
+              <div>${escapeHtml(formatDisplayDate(item.dateOpened, item.dateLabel))}</div>
+              ${isActiveBag ? `<span class="active-bag-pill">● Active Bag</span>` : ''}
+            </td>
+            <td>
+              ${parts.roaster
+                ? `<span class="roaster-pill" style="background:${roasterStyle.bg};color:${roasterStyle.fg};">${escapeHtml(parts.roaster)}</span>`
+                : `<span style="color:var(--text-muted);">—</span>`}
+            </td>
+            <td>
+              ${parts.coffeeName
+                ? `<div class="coffee-name">${escapeHtml(parts.coffeeName)}${houseCrownHtml}</div>`
+                : (parts.roaster ? `<div class="coffee-name">${houseCrownHtml}</div>` : `<div class="coffee-untitled">Untitled / In-Progress</div>`)}
+              ${renderAttributeBadgesHtml(item)}
+              ${renderStarsHtml(item.rating)}
+            </td>
+            <td>
+              ${hasSize
+                ? `<span class="size-badge">${escapeHtml(sizeVal)} ${escapeHtml(item.bagUnit || 'oz')}</span>`
+                : '<span style="color:var(--text-muted);">—</span>'}
+            </td>
+            <td>
+              <div class="flavor-list">${flavorsHtml}</div>
+            </td>
+            <td>
+              <div class="dial-in-box">
+                ${renderGrindGaugeHtml(item.grind || '4')}
+                ${renderBeanMeterHtml(item.intensity)}
+                <div class="dial-meta">
+                  <span class="meta-chip">${escapeHtml(item.drinkProfile || 'Espresso')}</span>
+                  ${dialInExtraHtml}
+                </div>
+              </div>
+            </td>
+            <td>${photoHtml}</td>
+            <td class="notes-cell">${item.notes ? escapeHtml(item.notes) : '<span style="color:var(--text-muted);">—</span>'}</td>
+            <td class="cost-cell">
+              ${hasCost
+                ? `<div class="cost-main">$${costVal.toFixed(2)}</div>${perOz !== null ? `<div class="cost-unit">$${perOz.toFixed(2)}/oz · ~$${perShot.toFixed(2)}/shot</div>` : ''}`
+                : `<button type="button" class="btn btn-secondary btn-sm" onclick="openEntryModal('${item.id}')" style="font-size:0.74rem;padding:4px 8px;">+ Cost</button>`}
+            </td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="icon-action-btn" onclick="openEntryModal('${item.id}')" title="Edit bag">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                  </svg>
+                </button>
+                <button type="button" class="icon-action-btn" onclick="duplicateEntry('${item.id}')" title="Duplicate / Re-order today">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                </button>
+                <button type="button" class="icon-action-btn delete" onclick="requestDeleteEntry('${item.id}')" title="Delete bag">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderCards(list) {
+      const container = document.getElementById('cards-view-section');
+      container.innerHTML = list.map(item => {
+        const sizeVal = parseFloat(item.bagSize);
+        const hasSize = !isNaN(sizeVal) && sizeVal > 0;
+        const oz = convertToOunces(item.bagSize, item.bagUnit);
+
+        const costVal = parseFloat(item.cost);
+        const hasCost = !isNaN(costVal) && costVal > 0;
+        const perOz = (hasCost && oz > 0) ? (costVal / oz) : null;
+
+        const flavorsHtml = (item.flavorNotes && item.flavorNotes.length > 0)
+          ? item.flavorNotes.map(f => `<span class="flavor-tag">${escapeHtml(f)}</span>`).join('')
+          : '';
+
+        const dialInExtraHtml = item.dialInNote
+          ? `<span class="meta-chip" style="background:var(--accent-gold-bg);color:#8a4b08;">Setting: ${escapeHtml(item.dialInNote)}</span>`
+          : '';
+
+        const parts = getCoffeeParts(item);
+        const fullLabel = getFullCoffeeLabel(item);
+        const isMostFrequent = mostFrequentCoffeeKey && normalizeCoffeeBrandKey(fullLabel) === mostFrequentCoffeeKey;
+        const houseCrownHtml = isMostFrequent
+          ? `<span class="top-bag-badge" title="Your most frequently purchased coffee">🏆 #1 House Staple</span>`
+          : '';
+
+        const newestDate = entries.reduce((max, e) => (e.dateOpened && e.dateOpened > max ? e.dateOpened : max), '');
+        const isActiveBag = Boolean(item.dateOpened && item.dateOpened === newestDate);
+        const roasterStyle = parts.roaster ? getRoasterBadgeStyle(parts.roaster) : null;
+        const perShot = (hasCost && oz > 0) ? (costVal / (oz / 0.635)) : null;
+
+        return `
+          <article class="coffee-card ${isMostFrequent ? 'most-frequent-card' : ''}" style="${isActiveBag ? 'border-left: 4px solid var(--accent-espresso);' : ''}">
+            <div>
+              <div class="card-header">
+                <div>
+                  <div class="card-date" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span>Opened ${escapeHtml(formatDisplayDate(item.dateOpened, item.dateLabel))}</span>
+                    ${isActiveBag ? `<span class="active-bag-pill" style="margin-top:0;">● Active Bag</span>` : ''}
+                  </div>
+                  ${parts.roaster
+                    ? `<div style="margin-top:5px;"><span class="roaster-pill" style="background:${roasterStyle.bg};color:${roasterStyle.fg};">${escapeHtml(parts.roaster)}</span></div>`
+                    : ''}
+                  ${parts.coffeeName
+                    ? `<div class="coffee-name" style="margin-top:2px;">${escapeHtml(parts.coffeeName)}${houseCrownHtml}</div>`
+                    : (!parts.roaster ? `<div class="coffee-untitled" style="margin-top:2px;">Untitled / In-Progress</div>` : `<div style="margin-top:2px;">${houseCrownHtml}</div>`)}
+                  ${renderAttributeBadgesHtml(item)}
+                  ${renderStarsHtml(item.rating)}
+                </div>
+                ${item.photo
+                  ? `<button type="button" class="bag-thumb-btn" onclick="openLightbox('${item.id}')" title="View full photo">
+                       <img src="${item.photo}" alt="${escapeHtml(item.coffee || 'Bag')}" />
+                     </button>`
+                  : `<button type="button" class="btn btn-secondary btn-sm" onclick="triggerQuickRowPhoto('${item.id}')">+ Photo</button>`}
+              </div>
+
+              <div class="card-badges">
+                ${hasSize ? `<span class="size-badge">${escapeHtml(sizeVal)} ${escapeHtml(item.bagUnit || 'oz')}</span>` : ''}
+                ${hasCost ? `<span class="cost-pill">$${costVal.toFixed(2)}${perOz !== null ? ` ($${perOz.toFixed(2)}/oz · ~$${perShot.toFixed(2)}/shot)` : ''}</span>` : ''}
+              </div>
+
+              ${flavorsHtml ? `<div class="flavor-list" style="margin-top:10px;max-width:none;">${flavorsHtml}</div>` : ''}
+
+              <div class="dial-in-box" style="margin-top:12px;">
+                ${renderGrindGaugeHtml(item.grind || '4')}
+                ${renderBeanMeterHtml(item.intensity)}
+                <div class="dial-meta">
+                  <span class="meta-chip">${escapeHtml(item.drinkProfile || 'Espresso')}</span>
+                  ${dialInExtraHtml}
+                </div>
+              </div>
+
+              ${item.notes ? `<p class="notes-cell" style="margin-top:10px;max-width:none;">${escapeHtml(item.notes)}</p>` : ''}
+            </div>
+
+            <div class="card-footer">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openEntryModal('${item.id}')">Edit</button>
+              <div class="row-actions">
+                <button type="button" class="icon-action-btn" onclick="duplicateEntry('${item.id}')" title="Re-order today">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                </button>
+                <button type="button" class="icon-action-btn delete" onclick="requestDeleteEntry('${item.id}')" title="Delete">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+
+    let activeSpotlightBagId = null;
+
+    function showAppPage(page) {
+      const ov = document.getElementById('page-overview');
+      const bg = document.getElementById('page-bags');
+      if (!ov || !bg) return;
+      ov.classList.toggle('hidden', page !== 'overview');
+      bg.classList.toggle('hidden', page !== 'bags');
+      if (page === 'bags') {
+        setViewMode(localStorage.getItem(VIEW_MODE_KEY) || 'cards');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openActiveBagPhoto() {
+      if (activeSpotlightBagId && typeof openLightbox === 'function') {
+        const item = entries.find(e => e.id === activeSpotlightBagId);
+        if (item && item.photo) openLightbox(item.id);
+      }
+    }
+
+    function openBagDetailModal(id) {
+      const item = entries.find(e => e.id === id);
+      if (!item) return;
+      const parts = typeof getCoffeeParts === 'function'
+        ? getCoffeeParts(item)
+        : { roaster: item.roaster || '', coffeeName: item.coffeeName || item.coffee || 'Coffee Bag' };
+
+      document.getElementById('bd-roaster').textContent = parts.roaster || 'Roaster';
+      document.getElementById('bd-title').textContent = parts.coffeeName || item.coffee || 'Coffee Bag';
+      document.getElementById('bd-opened').textContent = 'Opened ' + (typeof formatDisplayDate === 'function' ? formatDisplayDate(item.dateOpened, item.dateLabel) : (item.dateOpened || ''));
+
+      const photoWrap = document.getElementById('bd-photo-wrap');
+      const photoImg = document.getElementById('bd-photo-img');
+      if (item.photo) {
+        photoImg.src = item.photo;
+        photoWrap.classList.remove('hidden');
+      } else {
+        photoWrap.classList.add('hidden');
+      }
+
+      const attrs = [];
+      if (item.bagSize) attrs.push(`${item.bagSize} ${item.bagUnit || 'oz'}`);
+      if (item.singleOrigin) attrs.push('Single Origin');
+      if (item.organic) attrs.push('Organic');
+      if (item.moldPesticideTested) attrs.push('Mold / Pesticide Tested');
+      document.getElementById('bd-attrs').innerHTML = attrs.map((a, i) => `<span class="chip ${i > 0 ? 'attr' : ''}">${escapeHtml(a)}</span>`).join('');
+
+      const oz = typeof convertToOunces === 'function' ? convertToOunces(item.bagSize, item.bagUnit) : 0;
+      const costNum = parseFloat(item.cost);
+      const sizeStr = item.bagSize ? `${item.bagSize} ${item.bagUnit || 'oz'}` : 'Size —';
+      document.getElementById('bd-cost').textContent = (!isNaN(costNum) && costNum > 0) ? `${sizeStr} · $${costNum.toFixed(2)}` : sizeStr;
+      if (!isNaN(costNum) && costNum > 0 && oz > 0) {
+        const perOz = costNum / oz;
+        const perShot = perOz * (18 / 28.3495);
+        document.getElementById('bd-shot').textContent = `$${perOz.toFixed(2)}/oz · ~$${perShot.toFixed(2)}/shot`;
+      } else {
+        document.getElementById('bd-shot').textContent = 'No cost logged';
+      }
+
+      document.getElementById('bd-grind').textContent = `Grind ${item.grind || '4.0'} · ${item.drinkProfile || 'Espresso'}`;
+      const r = Number(item.rating) || 0;
+      document.getElementById('bd-rating').textContent = r > 0 ? `${'★'.repeat(r)}${'☆'.repeat(5 - r)} (${r}/5)` : `${item.intensity || 3}/5 Intensity`;
+
+      const notesArr = Array.isArray(item.flavorNotes) ? item.flavorNotes : [];
+      document.getElementById('bd-flavors').innerHTML = notesArr.length
+        ? notesArr.map(f => `<span class="chip">${escapeHtml(f)}</span>`).join('')
+        : '<span style="font-size:0.8rem;color:var(--text-muted);">No flavor notes logged</span>';
+
+      document.getElementById('bd-notes').textContent = item.notes || item.dialInNote || 'No tasting notes logged yet.';
+      document.getElementById('bd-edit-btn').onclick = function() {
+        closeBagDetailModal();
+        openEntryModal(item.id);
+      };
+      document.getElementById('bag-detail-modal').classList.add('open');
+    }
+
+    function closeBagDetailModal() {
+      document.getElementById('bag-detail-modal').classList.remove('open');
+    }
+
+    function updateOverviewSpotlight() {
+      const navTitle = document.getElementById('nav-all-bags-title');
+      if (navTitle) navTitle.textContent = `Browse All Coffee Bags (${entries.length})`;
+
+      const spotlight = document.getElementById('active-bag-spotlight');
+      if (!spotlight) return;
+      if (!entries.length) {
+        spotlight.classList.add('hidden');
+        return;
+      }
+      spotlight.classList.remove('hidden');
+
+      const sorted = entries.map((e, idx) => ({ e, idx })).sort((a, b) => {
+        const da = a.e.dateOpened || '';
+        const db = b.e.dateOpened || '';
+        if (db !== da) return db.localeCompare(da);
+        return a.idx - b.idx;
+      });
+      const active = sorted[0].e;
+      activeSpotlightBagId = active.id;
+
+      const parts = typeof getCoffeeParts === 'function'
+        ? getCoffeeParts(active)
+        : { roaster: active.roaster || '', coffeeName: active.coffeeName || active.coffee || 'Coffee Bag' };
+
+      document.getElementById('spotlight-date').textContent = 'Opened ' + (typeof formatDisplayDate === 'function' ? formatDisplayDate(active.dateOpened, active.dateLabel) : (active.dateOpened || ''));
+      document.getElementById('spotlight-roaster').textContent = parts.roaster || 'Roaster';
+      document.getElementById('spotlight-name').textContent = parts.coffeeName || active.coffee || 'Coffee Bag';
+
+      const photoBox = document.getElementById('spotlight-photo-box');
+      if (active.photo) {
+        photoBox.innerHTML = `<img src="${active.photo}" alt="${escapeHtml(parts.coffeeName || 'Bag')}" />`;
+      } else {
+        photoBox.innerHTML = `<span class="bag-photo-label">Bag Photo</span><div><div style="font-size:0.65rem;opacity:0.85;">${escapeHtml((parts.roaster || 'COFFEE').toUpperCase())}</div><div class="bag-photo-name">${escapeHtml(parts.coffeeName || 'Coffee Bag')}</div></div>`;
+      }
+
+      const chips = [];
+      if (active.bagSize) chips.push(`<span class="chip">${escapeHtml(String(active.bagSize))} ${escapeHtml(active.bagUnit || 'oz')} Bag</span>`);
+      if (active.singleOrigin) chips.push('<span class="chip attr">Single Origin</span>');
+      if (active.organic) chips.push('<span class="chip attr">Organic</span>');
+      if (active.moldPesticideTested) chips.push('<span class="chip attr">Mold / Pesticide Tested</span>');
+      document.getElementById('spotlight-chips').innerHTML = chips.join('');
+
+      const flavors = Array.isArray(active.flavorNotes) ? active.flavorNotes : [];
+      const fWrap = document.getElementById('spotlight-flavors-wrap');
+      if (flavors.length) {
+        fWrap.classList.remove('hidden');
+        document.getElementById('spotlight-flavors').innerHTML = flavors.map(f => `<span class="chip">${escapeHtml(f)}</span>`).join('');
+      } else {
+        fWrap.classList.add('hidden');
+      }
+
+      const oz = typeof convertToOunces === 'function' ? convertToOunces(active.bagSize, active.bagUnit) : 0;
+      const costNum = parseFloat(active.cost);
+      let shotText = '';
+      if (!isNaN(costNum) && costNum > 0 && oz > 0) {
+        const perShot = (costNum / oz) * (18 / 28.3495);
+        shotText = ` · $${perShot.toFixed(2)}/shot`;
+      }
+      document.getElementById('spotlight-dialin').innerHTML = `Grind <strong>${escapeHtml(String(active.grind || '4.0'))}</strong> · ${escapeHtml(String(active.intensity || 3))}/5 Intensity${shotText}`;
+      document.getElementById('spotlight-details-btn').onclick = function() {
+        openBagDetailModal(active.id);
+      };
+    }
+
+    function renderAll() {
+      updateOverviewSpotlight();
+      updateKPIs();
+      updateFlavorFilterOptions();
+      initFlavorPresets();
+      renderEntries();
+    }
+
+    // --- Add / Edit Modal Logic ---
+    function getAllAvailableFlavorPresets() {
+      let savedCustom = [];
+      try {
+        const raw = localStorage.getItem(CUSTOM_FLAVORS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) savedCustom = parsed;
+        }
+      } catch (e) {}
+
+      const seen = new Set();
+      const combined = [];
+      const addUnique = (tag) => {
+        const clean = String(tag || '').trim();
+        if (!clean) return;
+        const key = clean.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          combined.push(clean);
+        }
+      };
+
+      FLAVOR_PRESETS.forEach(addUnique);
+      savedCustom.forEach(addUnique);
+      entries.forEach(entry => {
+        (entry.flavorNotes || []).forEach(addUnique);
+      });
+      return combined;
+    }
+
+    function rememberCustomFlavorPreset(tag) {
+      const clean = String(tag || '').trim();
+      if (!clean) return;
+      if (FLAVOR_PRESETS.some(p => p.toLowerCase() === clean.toLowerCase())) return;
+      try {
+        const raw = localStorage.getItem(CUSTOM_FLAVORS_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(list) && !list.some(p => p.toLowerCase() === clean.toLowerCase())) {
+          list.push(clean);
+          localStorage.setItem(CUSTOM_FLAVORS_KEY, JSON.stringify(list));
+        }
+      } catch (e) {}
+    }
+
+    function initFlavorPresets() {
+      const container = document.getElementById('flavor-presets');
+      if (!container) return;
+      const presets = getAllAvailableFlavorPresets();
+      container.innerHTML = presets.map(tag => {
+        const isActive = formFlavors.some(t => t.toLowerCase() === tag.toLowerCase());
+        return `<button type="button" class="preset-chip ${isActive ? 'active' : ''}" onclick="toggleFlavorPreset(${JSON.stringify(tag).replace(/"/g, '&quot;')})">${isActive ? '✓ ' : '+ '}${escapeHtml(tag)}</button>`;
+      }).join('');
+    }
+
+    function toggleFlavorPreset(tag) {
+      const idx = formFlavors.findIndex(t => t.toLowerCase() === tag.toLowerCase());
+      if (idx !== -1) {
+        formFlavors.splice(idx, 1);
+      } else {
+        formFlavors.push(tag);
+      }
+      renderFormFlavors();
+      initFlavorPresets();
+    }
+
+    function renderFormFlavors() {
+      const container = document.getElementById('selected-flavors-container');
+      container.innerHTML = formFlavors.map((tag, idx) => `
+        <span class="flavor-pill-removable">
+          ${escapeHtml(tag)}
+          <button type="button" onclick="removeFlavorTag(${idx})" aria-label="Remove ${escapeHtml(tag)}">&times;</button>
+        </span>
+      `).join('');
+    }
+
+    function addFlavorTag(rawTag) {
+      const cleaned = rawTag.trim();
+      if (!cleaned) return;
+      if (!formFlavors.some(t => t.toLowerCase() === cleaned.toLowerCase())) {
+        formFlavors.push(cleaned);
+        rememberCustomFlavorPreset(cleaned);
+        renderFormFlavors();
+        initFlavorPresets();
+      }
+    }
+
+    function removeFlavorTag(idx) {
+      formFlavors.splice(idx, 1);
+      renderFormFlavors();
+      initFlavorPresets();
+    }
+
+    function updateAttributeButtonsUI() {
+      ['singleOrigin', 'organic', 'moldPesticideTested'].forEach(key => {
+        const btn = document.getElementById(`attr-btn-${key}`);
+        if (btn) {
+          btn.classList.toggle('active', Boolean(formAttributes[key]));
+        }
+      });
+    }
+
+    function toggleFormAttribute(key) {
+      formAttributes[key] = !formAttributes[key];
+      populateCoffeeDatalists();
+      updateOverviewSpotlight();
+      updateAttributeButtonsUI();
+    }
+
+    function handleFlavorKeydown(e) {
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        const input = e.target;
+        input.value.split(',').forEach(part => addFlavorTag(part));
+        input.value = '';
+      } else if (e.key === 'Backspace' && e.target.value === '' && formFlavors.length > 0) {
+        formFlavors.pop();
+        renderFormFlavors();
+      }
+    }
+
+    function applyBagPreset(size, unit) {
+      document.getElementById('field-bag-size').value = size;
+      document.getElementById('field-bag-unit').value = unit;
+      updateLiveUnitEconomics();
+    }
+
+    function updateLiveUnitEconomics() {
+      const size = parseFloat(document.getElementById('field-bag-size').value);
+      const unit = document.getElementById('field-bag-unit').value;
+      const cost = parseFloat(document.getElementById('field-cost').value);
+      const badge = document.getElementById('live-economics-badge');
+      const text = document.getElementById('live-economics-text');
+
+      const oz = convertToOunces(size, unit);
+      if (oz > 0 && !isNaN(cost) && cost > 0) {
+        const perOz = cost / oz;
+        const perShot = perOz * 0.63493; // 18g double shot
+        text.textContent = `$${perOz.toFixed(2)} / oz · $${perShot.toFixed(2)} / double shot (18g)`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function setFormIntensity(val) {
+      formIntensity = val;
+      document.querySelectorAll('#bean-picker .bean-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.val, 10) === val);
+      });
+    }
+
+    function setFormRating(val) {
+      formRating = (formRating === val) ? 0 : val;
+      document.querySelectorAll('#star-picker .star-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.star, 10) <= formRating);
+      });
+    }
+
+    function updateFormPhotoUI() {
+      const box = document.getElementById('modal-photo-preview');
+      const removeBtn = document.getElementById('remove-photo-btn');
+      if (formPhotoDataUrl) {
+        box.innerHTML = `<img src="${formPhotoDataUrl}" alt="Bag preview" />`;
+        removeBtn.classList.remove('hidden');
+      } else {
+        box.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+        removeBtn.classList.add('hidden');
+      }
+    }
+
+    function clearFormPhoto() {
+      formPhotoDataUrl = '';
+      document.getElementById('field-photo').value = '';
+      updateFormPhotoUI();
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = new Image();
+          img.onload = function () {
+            const MAX_WIDTH = 800;
+            let width = img.width;
+            let height = img.height;
+            if (width > MAX_WIDTH) {
+              height = Math.round((height * MAX_WIDTH) / width);
+              width = MAX_WIDTH;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', 0.75));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        formPhotoDataUrl = await compressImageFile(file);
+        updateFormPhotoUI();
+      } catch (err) {
+        showToast('Could not process photo');
+      }
+    }
+
+    // --- One-Tap Direct Row Photo Upload ---
+    function triggerQuickRowPhoto(id) {
+      quickPhotoTargetId = id;
+      const input = document.getElementById('quick-row-photo-input');
+      input.value = '';
+      input.click();
+    }
+
+    async function handleQuickRowPhotoSelected(event) {
+      const file = event.target.files[0];
+      const targetId = quickPhotoTargetId;
+      quickPhotoTargetId = null;
+      if (!file || !targetId) return;
+
+      const idx = entries.findIndex(e => e.id === targetId);
+      if (idx === -1) return;
+
+      try {
+        showToast('Compressing & syncing photo...');
+        const dataUrl = await compressImageFile(file);
+        entries[idx].photo = dataUrl;
+        renderAll();
+        await pushToServer(entries);
+        showToast(`Photo saved for ${entries[idx].coffee || 'bag'}`);
+      } catch (err) {
+        showToast('Failed to process image');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    // --- Batch Photo Importer ---
+    function openBatchPhotoModal() {
+      batchPhotoItems = [];
+      document.getElementById('batch-photos-input').value = '';
+      document.getElementById('batch-preview-list').innerHTML = '';
+      document.getElementById('save-batch-photos-btn').disabled = true;
+      document.body.style.overflow = 'hidden';
+      document.getElementById('batch-photo-modal').classList.add('open');
+    }
+
+    function closeBatchPhotoModal() {
+      document.getElementById('batch-photo-modal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    async function handleBatchPhotosSelected(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      showToast(`Compressing ${files.length} photo${files.length > 1 ? 's' : ''}...`);
+      const unphotographedIds = entries.filter(e => !e.photo).map(e => e.id);
+
+      batchPhotoItems = [];
+      for (let i = 0; i < files.length; i++) {
+        try {
+          const dataUrl = await compressImageFile(files[i]);
+          batchPhotoItems.push({
+            fileName: files[i].name,
+            dataUrl,
+            assignedId: unphotographedIds[i] || ''
+          });
+        } catch (err) {
+          console.warn('Skipped unreadable image:', files[i].name);
+        }
+      }
+
+      renderBatchPreviewList();
+    }
+
+    function renderBatchPreviewList() {
+      const container = document.getElementById('batch-preview-list');
+      const saveBtn = document.getElementById('save-batch-photos-btn');
+
+      if (!batchPhotoItems.length) {
+        container.innerHTML = '';
+        saveBtn.disabled = true;
+        return;
+      }
+
+      const optionsHtml = entries.map(e => {
+        const dateStr = formatDisplayDate(e.dateOpened, e.dateLabel);
+        const nameStr = e.coffee || 'Untitled';
+        const hasTag = e.photo ? ' (has photo)' : '';
+        return `<option value="${escapeHtml(e.id)}">${escapeHtml(dateStr)} — ${escapeHtml(nameStr)}${hasTag}</option>`;
+      }).join('');
+
+      container.innerHTML = batchPhotoItems.map((item, idx) => `
+        <div class="batch-row">
+          <img src="${item.dataUrl}" alt="${escapeHtml(item.fileName)}" class="batch-thumb" />
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
+            <span style="font-size:0.74rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.fileName)}</span>
+            <select class="batch-select" onchange="batchPhotoItems[${idx}].assignedId = this.value">
+              <option value="">-- Skip this photo --</option>
+              ${optionsHtml}
+            </select>
+          </div>
+          <button type="button" class="icon-action-btn delete" onclick="removeBatchPhotoItem(${idx})" title="Remove photo">&times;</button>
+        </div>
+      `).join('');
+
+      // Apply pre-selected default assignments
+      container.querySelectorAll('select.batch-select').forEach((sel, idx) => {
+        sel.value = batchPhotoItems[idx].assignedId;
+      });
+
+      saveBtn.disabled = false;
+    }
+
+    function removeBatchPhotoItem(idx) {
+      batchPhotoItems.splice(idx, 1);
+      renderBatchPreviewList();
+    }
+
+    async function saveBatchPhotos() {
+      let appliedCount = 0;
+      batchPhotoItems.forEach(item => {
+        if (!item.assignedId) return;
+        const entry = entries.find(e => e.id === item.assignedId);
+        if (entry) {
+          entry.photo = item.dataUrl;
+          appliedCount++;
+        }
+      });
+
+      closeBatchPhotoModal();
+      if (appliedCount > 0) {
+        renderAll();
+        await pushToServer(entries);
+        showToast(`Saved ${appliedCount} bag photo${appliedCount === 1 ? '' : 's'} to Unraid`);
+      } else {
+        showToast('No photos were assigned');
+      }
+    }
+
+    function openEntryModal(id = null) {
+      const form = document.getElementById('entry-form');
+      form.reset();
+      document.getElementById('entry-id').value = '';
+      document.getElementById('flavor-text-input').value = '';
+      const modalBody = form.querySelector('.modal-body');
+      if (modalBody) modalBody.scrollTop = 0;
+
+      if (id) {
+        const item = entries.find(e => e.id === id);
+        if (!item) return;
+        document.getElementById('modal-title').textContent = 'Edit Coffee Bag';
+        document.getElementById('entry-id').value = item.id;
+        document.getElementById('field-date').value = item.dateOpened || '';
+        const parts = getCoffeeParts(item);
+        document.getElementById('field-roaster').value = parts.roaster;
+        document.getElementById('field-coffee-name').value = parts.coffeeName;
+        document.getElementById('field-bag-size').value = item.bagSize !== '' && item.bagSize !== undefined ? item.bagSize : '';
+        document.getElementById('field-bag-unit').value = item.bagUnit || 'oz';
+        document.getElementById('field-cost').value = item.cost !== '' && item.cost !== undefined ? item.cost : '';
+        const grindVal = item.grind || 4;
+        document.getElementById('field-grind').value = grindVal;
+        document.getElementById('grind-val-display').textContent = grindVal;
+        document.getElementById('field-drink').value = item.drinkProfile || 'Espresso';
+        document.getElementById('field-dialin-note').value = item.dialInNote || '';
+        document.getElementById('field-notes').value = item.notes || '';
+        formFlavors = Array.isArray(item.flavorNotes) ? [...item.flavorNotes] : [];
+        formAttributes = inferAttributesFromEntry(item);
+        setFormIntensity(parseInt(item.intensity, 10) || 3);
+        formRating = 0;
+        setFormRating(parseInt(item.rating, 10) || 0);
+        formPhotoDataUrl = item.photo || '';
+      } else {
+        document.getElementById('modal-title').textContent = 'Log New Coffee Bag';
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        document.getElementById('field-date').value = `${yyyy}-${mm}-${dd}`;
+        document.getElementById('field-bag-unit').value = 'oz';
+        document.getElementById('field-grind').value = 4;
+        document.getElementById('grind-val-display').textContent = '4';
+        document.getElementById('field-drink').value = 'Espresso';
+        document.getElementById('field-dialin-note').value = '';
+        formFlavors = [];
+        formAttributes = { singleOrigin: false, organic: false, moldPesticideTested: false };
+        setFormIntensity(3);
+        formRating = 0;
+        setFormRating(0);
+        formPhotoDataUrl = '';
+      }
+
+      updateAttributeButtonsUI();
+      renderFormFlavors();
+      initFlavorPresets();
+      updateFormPhotoUI();
+      updateLiveUnitEconomics();
+      document.body.style.overflow = 'hidden';
+      document.getElementById('entry-modal').classList.add('open');
+    }
+
+    function closeEntryModal() {
+      document.getElementById('entry-modal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    async function saveEntry(event) {
+      event.preventDefault();
+      // Flush any typed flavor text not yet submitted with Enter
+      const pendingFlavor = document.getElementById('flavor-text-input').value;
+      if (pendingFlavor.trim()) {
+        pendingFlavor.split(',').forEach(part => addFlavorTag(part));
+        document.getElementById('flavor-text-input').value = '';
+      }
+
+      const id = document.getElementById('entry-id').value;
+      const existing = id ? entries.find(e => e.id === id) : null;
+      const rawSize = document.getElementById('field-bag-size').value;
+      const rawCost = document.getElementById('field-cost').value;
+      const newDate = document.getElementById('field-date').value;
+
+      const record = {
+        id: id || ('bag-' + Date.now()),
+        dateOpened: newDate,
+        dateLabel: (existing && existing.dateOpened === newDate) ? (existing.dateLabel || '') : '',
+        roaster: document.getElementById('field-roaster').value.trim(),
+        coffeeName: document.getElementById('field-coffee-name').value.trim(),
+        coffee: [document.getElementById('field-roaster').value.trim(), document.getElementById('field-coffee-name').value.trim()].filter(Boolean).join(' - '),
+        singleOrigin: Boolean(formAttributes.singleOrigin),
+        organic: Boolean(formAttributes.organic),
+        moldPesticideTested: Boolean(formAttributes.moldPesticideTested),
+        bagSize: rawSize !== '' ? parseFloat(rawSize) : '',
+        bagUnit: document.getElementById('field-bag-unit').value,
+        flavorNotes: [...formFlavors],
+        intensity: formIntensity,
+        grind: parseFloat(document.getElementById('field-grind').value) || 4,
+        drinkProfile: document.getElementById('field-drink').value,
+        dialInNote: document.getElementById('field-dialin-note').value.trim(),
+        cost: rawCost !== '' ? parseFloat(rawCost) : '',
+        rating: formRating,
+        notes: document.getElementById('field-notes').value.trim(),
+        photo: formPhotoDataUrl
+      };
+
+      if (id) {
+        const idx = entries.findIndex(e => e.id === id);
+        if (idx !== -1) entries[idx] = record;
+      } else {
+        entries.unshift(record);
+      }
+
+      closeEntryModal();
+      if (typeof showAppPage === "function") showAppPage("overview");
+      renderAll();
+      await pushToServer(entries);
+      showToast(id ? 'Coffee bag updated' : 'New coffee bag saved');
+    }
+
+    async function duplicateEntry(id) {
+      const original = entries.find(e => e.id === id);
+      if (!original) return;
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+
+      const copy = {
+        ...JSON.parse(JSON.stringify(original)),
+        id: 'bag-' + Date.now(),
+        dateOpened: `${yyyy}-${mm}-${dd}`
+      };
+      entries.unshift(copy);
+      renderAll();
+      await pushToServer(entries);
+      showToast(`Re-ordered "${copy.coffee || 'Coffee bag'}" for today`);
+    }
+
+    // --- Delete Confirmation ---
+    function requestDeleteEntry(id) {
+      const item = entries.find(e => e.id === id);
+      if (!item) return;
+      pendingDeleteId = id;
+      const name = item.coffee && item.coffee.trim() ? `"${item.coffee}"` : 'this untitled entry';
+      document.getElementById('confirm-message').textContent = `Are you sure you want to delete ${name}? This will also sync to your Unraid server.`;
+      document.getElementById('confirm-modal').classList.add('open');
+    }
+
+    function closeConfirmModal() {
+      pendingDeleteId = null;
+      document.getElementById('confirm-modal').classList.remove('open');
+    }
+
+    document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
+      if (!pendingDeleteId) return;
+      entries = entries.filter(e => e.id !== pendingDeleteId);
+      closeConfirmModal();
+      renderAll();
+      await pushToServer(entries);
+      showToast('Coffee bag deleted');
+    });
+
+    // --- Lightbox ---
+    function openLightbox(id) {
+      const item = entries.find(e => e.id === id);
+      if (!item || !item.photo) return;
+      document.getElementById('lightbox-title').textContent = `${item.coffee || 'Coffee Bag'} (${formatDisplayDate(item.dateOpened)})`;
+      document.getElementById('lightbox-img').src = item.photo;
+      document.getElementById('lightbox-modal').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox-modal').classList.remove('open');
+    }
+
+    // --- Data Dropdown, Token Modal & Export/Import ---
+    const dataMenuBtn = document.getElementById('data-menu-btn');
+    const dataDropdownMenu = document.getElementById('data-dropdown-menu');
+
+    dataMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = dataDropdownMenu.classList.toggle('open');
+      dataMenuBtn.setAttribute('aria-expanded', isOpen);
+    });
+
+    function closeDataMenu() {
+      dataDropdownMenu.classList.remove('open');
+      dataMenuBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!document.getElementById('data-dropdown-wrap').contains(e.target)) {
+        closeDataMenu();
+      }
+    });
+
+    function openTokenModal() {
+      document.getElementById('token-input').value = localStorage.getItem(TOKEN_KEY) || '';
+      document.getElementById('token-modal').classList.add('open');
+    }
+
+    function closeTokenModal() {
+      document.getElementById('token-modal').classList.remove('open');
+    }
+
+    async function saveTokenAndSync() {
+      const val = document.getElementById('token-input').value.trim();
+      if (val) {
+        localStorage.setItem(TOKEN_KEY, val);
+      } else {
+        localStorage.removeItem(TOKEN_KEY);
+      }
+      closeTokenModal();
+      await manualSync();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `coffee-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON backup exported');
+    }
+
+    function triggerImportJSON() {
+      document.getElementById('json-import-input').click();
+    }
+
+    function handleImportJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function (e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported)) throw new Error('Invalid format');
+          entries = imported;
+          renderAll();
+          await pushToServer(entries);
+          showToast(`Imported ${entries.length} coffee entries`);
+        } catch (err) {
+          showToast('Invalid JSON file');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportCSV() {
+      const headers = ['Date Opened', 'Coffee', 'Single Origin', 'Organic', 'Mold/Pesticide Tested', 'Bag Size', 'Bag Unit', 'Flavor Notes', 'Intensity (1-5)', 'Grind', 'Drink Profile', 'Rating (1-5)', 'Cost ($)', 'Cost per oz ($)', 'Notes'];
+      const rows = entries.map(e => {
+        const attrs = inferAttributesFromEntry(e);
+        const oz = convertToOunces(e.bagSize, e.bagUnit);
+        const costVal = parseFloat(e.cost);
+        const hasCost = !isNaN(costVal) && costVal > 0;
+        const perOz = (hasCost && oz > 0) ? (costVal / oz).toFixed(2) : '';
+        return [
+          e.dateOpened || '',
+          e.coffee || '',
+          attrs.singleOrigin ? 'Yes' : 'No',
+          attrs.organic ? 'Yes' : 'No',
+          attrs.moldPesticideTested ? 'Yes' : 'No',
+          e.bagSize !== '' && e.bagSize !== undefined ? e.bagSize : '',
+          e.bagUnit || '',
+          (e.flavorNotes || []).join('; '),
+          e.intensity || '',
+          e.grind || '',
+          e.drinkProfile || '',
+          e.rating || '',
+          hasCost ? costVal.toFixed(2) : '',
+          perOz,
+          e.notes || ''
+        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+      });
+
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `coffee-tracker-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV spreadsheet exported');
+    }
+
+    // --- Boot & Background LAN Sync Polling ---
+    window.addEventListener('DOMContentLoaded', async () => {
+      initFlavorPresets();
+      setViewMode(viewMode);
+
+      await pullFromServer(true);
+      await pullCaffeineFromServer();
+
+      // Poll /api/data every 15 seconds while tab is visible
+      setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          pullFromServer(false);
+          pullCaffeineFromServer();
+        }
+      }, 15000);
+
+      // Sync immediately when switching back to this tab/window
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          pullFromServer(false);
+          pullCaffeineFromServer();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

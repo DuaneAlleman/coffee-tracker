@@ -1,0 +1,191 @@
+[
+  {
+    "date": "2026-12-12",
+    "mg": 1000,
+    "shots": 4,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-13T15:11:51.975Z"
+  },
+  {
+    "date": "2026-12-13",
+    "mg": 750,
+    "shots": 3,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-13T15:11:52.214Z"
+  },
+  {
+    "date": "2026-12-11",
+    "mg": 1000,
+    "shots": 4,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-13T15:11:51.791Z"
+  },
+  {
+    "date": "2026-12-10",
+    "mg": 750,
+    "shots": 3,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-13T15:11:51.576Z"
+  },
+  {
+    "date": "2026-12-09",
+    "mg": 1250,
+    "shots": 5,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-13T15:11:51.335Z"
+  },
+  {
+    "date": "2026-12-08",
+    "mg": 1500,
+    "shots": 6,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-13T15:11:51.096Z"
+  },
+  {
+    "date": "2026-12-06",
+    "mg": 1000,
+    "shots": 4,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-13T15:11:50.615Z"
+  },
+  {
+    "date": "2026-12-07",
+    "mg": 1250,
+    "shots": 5,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-13T15:11:50.845Z"
+  },
+  {
+    "date": "2026-12-05",
+    "mg": 750,
+    "shots": 3,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-13T15:11:50.380Z"
+  },
+  {
+    "date": "2026-12-03",
+    "mg": 1500,
+    "shots": 6,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-13T15:11:49.969Z"
+  },
+  {
+    "date": "2026-11-30",
+    "mg": 1500,
+    "shots": 6,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-13T15:11:49.240Z"
+  },
+  {
+    "date": "2026-11-29",
+    "mg": 750,
+    "shots": 3,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-13T15:11:49.035Z"
+  },
+  {
+    "date": "2026-11-28",
+    "mg": 1250,
+    "shots": 5,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-13T15:11:48.815Z"
+  },
+  {
+    "date": "2026-11-25",
+    "mg": 250,
+    "shots": 1,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-13T15:11:48.600Z"
+  },
+  {
+    "date": "2026-11-24",
+    "mg": 250,
+    "shots": 1,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-13T15:11:48.384Z"
+  },
+  {
+    "date": "2026-11-23",
+    "mg": 250,
+    "shots": 1,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-13T15:11:48.204Z"
+  },
+  {
+    "date": "2026-11-12",
+    "mg": 500,
+    "shots": 2,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-07T11:19:43.118Z"
+  },
+  {
+    "date": "2026-11-11",
+    "mg": 250,
+    "shots": 1,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-07T11:19:43.059Z"
+  },
+  {
+    "date": "2026-11-10",
+    "mg": 250,
+    "shots": 1,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-07T11:19:43.001Z"
+  },
+  {
+    "date": "2026-11-09",
+    "mg": 500,
+    "shots": 2,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-07T11:19:42.959Z"
+  },
+  {
+    "date": "2026-11-07",
+    "mg": 1000,
+    "shots": 4,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-07T11:19:42.898Z"
+  },
+  {
+    "date": "2026-11-06",
+    "mg": 750,
+    "shots": 3,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-04T15:44:17.789Z"
+  },
+  {
+    "date": "2026-11-05",
+    "mg": 1250,
+    "shots": 5,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-04T15:44:16.140Z"
+  },
+  {
+    "date": "2026-11-04",
+    "mg": 750,
+    "shots": 3,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-04T15:44:16.086Z"
+  },
+  {
+    "date": "2026-12-04",
+    "mg": 1000,
+    "shots": 4,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-13T15:11:50.175Z"
+  },
+  {
+    "date": "2026-12-02",
+    "mg": 1250,
+    "shots": 5,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-13T15:11:49.754Z"
+  },
+  {
+    "date": "2026-12-01",
+    "mg": 1250,
+    "shots": 5,
+    "source": "Apple Health",
+    "updatedAt": "2026-12-13T15:11:49.494Z"
+  }
+]
