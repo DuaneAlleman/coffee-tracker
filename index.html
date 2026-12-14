@@ -4712,8 +4712,17 @@
           coffeeCounts[cKey].count += 1;
         }
 
-        const price = parseFloat(item.price);
-        const weightOz = parseFloat(item.weightOz);
+        const rawCost = item.cost !== undefined && item.cost !== null ? item.cost : item.price;
+        const price = parseFloat(String(rawCost ?? '').replace(/[^0-9.-]/g, ''));
+        const rawSize = parseFloat(item.bagSize !== undefined ? item.bagSize : item.weightOz);
+        const unit = String(item.bagUnit || 'oz').toLowerCase().trim();
+        let weightOz = NaN;
+        if (!isNaN(rawSize) && rawSize > 0) {
+          if (unit === 'lb' || unit === 'lbs') weightOz = rawSize * 16;
+          else if (unit === 'g' || unit === 'grams') weightOz = rawSize / 28.3495;
+          else if (unit === 'kg') weightOz = (rawSize * 1000) / 28.3495;
+          else weightOz = rawSize;
+        }
         if (!isNaN(price) && price > 0) {
           totalSpend += price;
           pricedBags += 1;
