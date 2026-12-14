@@ -2037,6 +2037,32 @@
       color: #f2c464;
     }
 
+  
+    .insight-bar-meta {
+      align-items: center;
+      gap: 8px;
+    }
+    .insight-count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+      background: #faebd7;
+      color: #8c4a12;
+      border: 1px solid #e6c69e;
+    }
+    body.dark-roast .insight-count-pill {
+      background: rgba(217, 130, 43, 0.2);
+      color: #f4be7e;
+      border-color: rgba(242, 180, 109, 0.34);
+    }
+
   </style>
 </head>
 <body>
@@ -4496,7 +4522,7 @@
       roasterEl.innerHTML = topRoasters.length
         ? topRoasters.map(([name, count]) => `
             <div class="insight-bar-row">
-              <div class="insight-bar-meta"><span>${escapeHtml(name)}</span><span>${count} bag${count === 1 ? '' : 's'}</span></div>
+              <div class="insight-bar-meta"><span>${escapeHtml(name)}</span><span class="insight-count-pill">${count} bag${count === 1 ? '' : 's'}</span></div>
               <div class="insight-bar-track"><div class="insight-bar-fill" style="width:${Math.round((count / maxR) * 100)}%"></div></div>
             </div>`).join('')
         : '<span style="font-size:0.82rem;color:var(--text-muted);">No roasters logged yet.</span>';
@@ -4509,7 +4535,7 @@
               <div class="insight-bar-row">
                 <div class="insight-bar-meta">
                   <span>${escapeHtml(c.name)} <span style="font-weight:500;color:var(--text-muted);font-size:0.72rem;">· ${escapeHtml(c.roaster)}</span></span>
-                  <span>${c.count} bag${c.count === 1 ? '' : 's'}</span>
+                  <span class="insight-count-pill">${c.count} bag${c.count === 1 ? '' : 's'}</span>
                 </div>
                 <div class="insight-bar-track"><div class="insight-bar-fill" style="width:${Math.round((c.count / maxC) * 100)}%"></div></div>
               </div>`).join('')
