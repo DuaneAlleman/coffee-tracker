@@ -2258,6 +2258,118 @@
       border-color: #3b4478;
     }
 
+  
+    /* === Multi-Range Intake Trend & Synced Daily History Log === */
+    .caffeine-range-pills {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--bg-surface);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+    }
+    .caffeine-range-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--text-muted);
+      border: none;
+      background: transparent;
+      transition: all 0.15s ease;
+    }
+    .caffeine-range-pill.active {
+      background: var(--accent-espresso);
+      color: #ffffff;
+    }
+    body.dark-roast .caffeine-range-pill.active {
+      background: var(--accent-gold);
+      color: #1c130d;
+    }
+    .caffeine-trend-box {
+      grid-column: 1 / -1;
+    }
+    .caffeine-trend-svg-wrap {
+      position: relative;
+      margin-top: 8px;
+      padding: 8px 6px 4px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+    .caffeine-history-card {
+      margin-top: 14px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+    .caffeine-history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .caffeine-history-list {
+      max-height: 340px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+    .caffeine-history-row {
+      display: grid;
+      grid-template-columns: 118px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+    }
+    @media (max-width: 560px) {
+      .caffeine-history-row {
+        grid-template-columns: 96px 1fr auto;
+        gap: 8px;
+        padding: 7px 8px;
+      }
+    }
+    .caffeine-history-bar-wrap {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+    .caffeine-history-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-espresso), var(--accent-gold));
+    }
+    .caffeine-source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      white-space: nowrap;
+    }
+    body.dark-roast .caffeine-source-pill {
+      background: rgba(225, 29, 72, 0.18);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.34);
+    }
+
   </style>
 </head>
 <body>
@@ -2645,43 +2757,73 @@
           </button>
         </div>
         <div class="caffeine-bento-grid">
-        <div class="caffeine-bento-box caffeine-bento-strip-box">
-          <div class="caffeine-avg-label" style="margin-bottom:6px;">Recent 5 Days</div>
-          <div id="caffeine-days-strip" class="caffeine-days-strip"></div>
+          <div class="caffeine-bento-box caffeine-bento-strip-box">
+            <div class="caffeine-avg-label" style="margin-bottom:6px;">Recent 5 Days</div>
+            <div id="caffeine-days-strip" class="caffeine-days-strip"></div>
+          </div>
+
+          <div class="caffeine-bento-box">
+            <div class="caffeine-avg-label">Last 7 Days Avg</div>
+            <div id="caffeine-7d-val" class="caffeine-avg-val">—</div>
+            <div id="caffeine-7d-sub" class="caffeine-avg-sub">0 logged days</div>
+          </div>
+
+          <div class="caffeine-bento-box">
+            <div class="caffeine-avg-label">Last 30 Days Avg</div>
+            <div id="caffeine-30d-val" class="caffeine-avg-val">—</div>
+            <div id="caffeine-30d-sub" class="caffeine-avg-sub">0 logged days</div>
+          </div>
+
+          <div class="caffeine-bento-box">
+            <div class="caffeine-avg-label">Last 60 Days Trend Avg</div>
+            <div id="caffeine-60d-val" class="caffeine-avg-val">—</div>
+            <div id="caffeine-60d-sub" class="caffeine-avg-sub">0 logged days</div>
+          </div>
+
+          <div class="caffeine-bento-box">
+            <div class="caffeine-avg-label">Last 90 Days Trend Avg</div>
+            <div id="caffeine-90d-val" class="caffeine-avg-val">—</div>
+            <div id="caffeine-90d-sub" class="caffeine-avg-sub">0 logged days</div>
+          </div>
+
+          <div class="caffeine-bento-box caffeine-trend-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div>
+                <div id="caffeine-trend-title" class="caffeine-avg-label">Intake Trend (Last 90 Days)</div>
+                <div id="caffeine-14d-sub" class="caffeine-avg-sub" style="margin-top:2px;">Peak: —</div>
+              </div>
+              <div class="caffeine-range-pills" role="group" aria-label="Intake Trend Range">
+                <button type="button" class="caffeine-range-pill" data-range="14" onclick="setCaffeineTrendRange(14)">14d</button>
+                <button type="button" class="caffeine-range-pill" data-range="30" onclick="setCaffeineTrendRange(30)">30d</button>
+                <button type="button" class="caffeine-range-pill" data-range="60" onclick="setCaffeineTrendRange(60)">60d</button>
+                <button type="button" class="caffeine-range-pill active" data-range="90" onclick="setCaffeineTrendRange(90)">90d</button>
+                <button type="button" class="caffeine-range-pill" data-range="all" onclick="setCaffeineTrendRange('all')">All</button>
+              </div>
+            </div>
+            <div class="caffeine-trend-svg-wrap">
+              <svg id="caffeine-14d-spark" width="100%" height="92" viewBox="0 0 600 92" preserveAspectRatio="none" style="display:block;overflow:visible;"></svg>
+            </div>
+            <div id="caffeine-trend-hover-bar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:0.72rem;color:var(--text-muted);">
+              <span id="caffeine-trend-range-span">Showing full synced window</span>
+              <span id="caffeine-trend-hover-readout" style="font-weight:700;color:var(--text-primary);">Tap or hover any bar to inspect a day</span>
+            </div>
+          </div>
         </div>
-        <div class="caffeine-bento-box">
-          <div class="caffeine-avg-label">14-Day Intake Trend</div>
-          <svg id="caffeine-14d-spark" width="100%" height="34" viewBox="0 0 140 34" preserveAspectRatio="none" style="margin-top:4px;"></svg>
-          <div id="caffeine-14d-sub" class="caffeine-avg-sub">Peak: —</div>
+
+        <div class="caffeine-history-card">
+          <div class="caffeine-history-header">
+            <div>
+              <div class="section-kicker">Synced Daily History Log</div>
+              <div id="caffeine-history-summary" style="font-size:0.76rem;color:var(--text-muted);margin-top:2px;">All imported Apple Health days</div>
+            </div>
+            <select id="caffeine-history-month-filter" class="form-control" style="width:auto;min-width:138px;padding:5px 10px;font-size:0.76rem;" onchange="renderCaffeineHistoryLog()">
+              <option value="all">All Synced Days</option>
+            </select>
+          </div>
+          <div id="caffeine-history-list" class="caffeine-history-list">
+            <div style="font-size:0.8rem;color:var(--text-muted);">Loading synced history...</div>
+          </div>
         </div>
-        <div class="caffeine-bento-box">
-          <div class="caffeine-avg-label">Last 7 Days Avg</div>
-          <div id="caffeine-7d-val" class="caffeine-avg-val">—</div>
-          <div id="caffeine-7d-sub" class="caffeine-avg-sub">0 logged days</div>
-        </div>
-
-        <div class="caffeine-bento-box">
-          <div class="caffeine-avg-label">Last 30 Days Avg</div>
-          <div id="caffeine-30d-val" class="caffeine-avg-val">—</div>
-
-        <div class="caffeine-bento-box">
-          <div class="caffeine-avg-label">Last 60 Days Trend Avg</div>
-          <div id="caffeine-60d-val" class="caffeine-avg-val">—</div>
-          <div id="caffeine-60d-sub" class="caffeine-avg-sub">0 logged days</div>
-        </div>
-
-        <div class="caffeine-bento-box">
-          <div class="caffeine-avg-label">Last 90 Days Trend Avg</div>
-          <div id="caffeine-90d-val" class="caffeine-avg-val">—</div>
-          <div id="caffeine-90d-sub" class="caffeine-avg-sub">0 logged days</div>
-        </div>
-          <div id="caffeine-30d-sub" class="caffeine-avg-sub">0 logged days</div>
-        </div>
-
-
-
-
-      </div>
       </section>
     </div><!-- /#page-caffeine -->
 
@@ -3900,6 +4042,101 @@
       }
     }
 
+    let caffeineTrendRange = 90;
+
+    function setCaffeineTrendRange(range) {
+      caffeineTrendRange = range;
+      document.querySelectorAll('.caffeine-range-pill').forEach(btn => {
+        btn.classList.toggle('active', String(btn.getAttribute('data-range')) === String(range));
+      });
+      renderCaffeineBar();
+    }
+
+    function renderCaffeineHistoryLog() {
+      const listEl = document.getElementById('caffeine-history-list');
+      const summaryEl = document.getElementById('caffeine-history-summary');
+      const filterEl = document.getElementById('caffeine-history-month-filter');
+      if (!listEl || !Array.isArray(caffeineLogs)) return;
+
+      const sorted = [...caffeineLogs]
+        .filter(item => item && item.date)
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+      // Populate month dropdown dynamically while preserving current selection
+      if (filterEl) {
+        const prevVal = filterEl.value || 'all';
+        const months = Array.from(new Set(sorted.map(x => String(x.date).slice(0, 7)))).sort().reverse();
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        filterEl.innerHTML = `<option value="all">All Synced Days (${sorted.length})</option>` +
+          months.map(ym => {
+            const [y, m] = ym.split('-');
+            const label = `${monthNames[parseInt(m, 10) - 1] || m} ${y}`;
+            const cnt = sorted.filter(x => String(x.date).startsWith(ym)).length;
+            return `<option value="${ym}">${label} (${cnt}d)</option>`;
+          }).join('');
+        if (prevVal === 'all' || months.includes(prevVal)) {
+          filterEl.value = prevVal;
+        }
+      }
+
+      const selectedMonth = filterEl ? filterEl.value : 'all';
+      const filtered = selectedMonth === 'all'
+        ? sorted
+        : sorted.filter(x => String(x.date).startsWith(selectedMonth));
+
+      if (summaryEl) {
+        if (sorted.length > 0) {
+          const earliest = sorted[sorted.length - 1].date;
+          const latest = sorted[0].date;
+          summaryEl.textContent = `Showing ${filtered.length} of ${sorted.length} synced days (${earliest} → ${latest})`;
+        } else {
+          summaryEl.textContent = 'No synced days found yet';
+        }
+      }
+
+      if (!filtered.length) {
+        listEl.innerHTML = '<div style="font-size:0.8rem;color:var(--text-muted);padding:8px 2px;">No caffeine logs in this period.</div>';
+        return;
+      }
+
+      const maxMg = Math.max(1500, ...filtered.map(r => {
+        const s = r.shots && r.shots > 0 ? Math.round(r.shots * 10) / 10 : Math.round(((r.mg || 0) / 250) * 10) / 10;
+        return s > 0 ? Math.round(s * 250) : Math.round(r.mg || 0);
+      }));
+
+      listEl.innerHTML = filtered.map(rec => {
+        const serves = rec.shots && rec.shots > 0
+          ? Math.round(rec.shots * 10) / 10
+          : Math.round(((rec.mg || 0) / 250) * 10) / 10;
+        const mg = serves > 0 ? Math.round(serves * 250) : Math.round(rec.mg || 0);
+        const pct = Math.min(100, Math.round((mg / maxMg) * 100));
+        const parts = String(rec.date).split('-');
+        let prettyDate = rec.date;
+        if (parts.length === 3) {
+          const dObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          prettyDate = dObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+        const src = escapeHtml(rec.source || 'Apple Health');
+        return `
+          <div class="caffeine-history-row">
+            <div>
+              <div style="font-weight:800;color:var(--text-primary);">${escapeHtml(prettyDate)}</div>
+              <div style="font-size:0.68rem;color:var(--text-muted);">${serves} × 4oz</div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.72rem;font-weight:700;margin-bottom:4px;">
+                <span>${mg.toLocaleString()} mg</span>
+                <span style="color:var(--text-muted);">${Math.round((mg / 1500) * 100)}% of 1,500mg</span>
+              </div>
+              <div class="caffeine-history-bar-wrap">
+                <div class="caffeine-history-bar-fill" style="width:${pct}%;"></div>
+              </div>
+            </div>
+            <span class="caffeine-source-pill">♥ ${src}</span>
+          </div>`;
+      }).join('');
+    }
+
     function renderCaffeineBar() {
       const today = getTodayIsoLocal();
       const byDate = new Map(caffeineLogs.map(item => [item.date, item]));
@@ -3943,26 +4180,24 @@
         };
       }
 
-      const stats7 = calcWindowStats(7);
-      const stats30 = calcWindowStats(30);
+      const windows = [
+        { days: 7, valId: 'caffeine-7d-val', subId: 'caffeine-7d-sub', empty: 'No logs in last 7 days' },
+        { days: 30, valId: 'caffeine-30d-val', subId: 'caffeine-30d-sub', empty: 'No logs in last 30 days' },
+        { days: 60, valId: 'caffeine-60d-val', subId: 'caffeine-60d-sub', empty: 'No logs in last 60 days' },
+        { days: 90, valId: 'caffeine-90d-val', subId: 'caffeine-90d-sub', empty: 'No logs in last 90 days' }
+      ];
 
-      const el7Val = document.getElementById('caffeine-7d-val');
-      const el7Sub = document.getElementById('caffeine-7d-sub');
-      const el30Val = document.getElementById('caffeine-30d-val');
-      const el30Sub = document.getElementById('caffeine-30d-sub');
-
-      if (el7Val && el7Sub) {
-        el7Val.textContent = stats7.active > 0 ? `${stats7.avgMg.toLocaleString()} mg / day` : '—';
-        el7Sub.textContent = stats7.active > 0
-          ? `${stats7.avgServes} × 4oz/day (${stats7.active}d logged)`
-          : 'No logs in last 7 days';
-      }
-      if (el30Val && el30Sub) {
-        el30Val.textContent = stats30.active > 0 ? `${stats30.avgMg.toLocaleString()} mg / day` : '—';
-        el30Sub.textContent = stats30.active > 0
-          ? `${stats30.avgServes} × 4oz/day (${stats30.active}d logged)`
-          : 'No logs in last 30 days';
-      }
+      windows.forEach(w => {
+        const st = calcWindowStats(w.days);
+        const vEl = document.getElementById(w.valId);
+        const sEl = document.getElementById(w.subId);
+        if (vEl && sEl) {
+          vEl.textContent = st.active > 0 ? `${st.avgMg.toLocaleString()} mg / day` : '—';
+          sEl.textContent = st.active > 0
+            ? `${st.avgServes} × 4oz/day (${st.active}d logged)`
+            : w.empty;
+        }
+      });
 
       // Build last 5 days strip
       const pills = [];
@@ -3986,7 +4221,7 @@
       }
       strip.innerHTML = pills.join('');
 
-      // Daily target bar (750 mg = 3 x 4oz espressos)
+      // Daily target bar (1500 mg = 6 x 4oz espressos)
       const targetMg = 1500;
       const pct = Math.min(100, Math.round((todayDisplayMg / targetMg) * 100));
       const fillEl = document.getElementById('caffeine-target-fill');
@@ -3994,15 +4229,40 @@
       if (fillEl) fillEl.style.width = `${pct}%`;
       if (targetLblEl) targetLblEl.textContent = `${pct}% of ${targetMg.toLocaleString()} mg daily target`;
 
-      // 14-day intake sparkline
+      // Multi-range intake chart (14d / 30d / 60d / 90d / All)
       const sparkEl = document.getElementById('caffeine-14d-spark');
       const sparkSubEl = document.getElementById('caffeine-14d-sub');
+      const trendTitleEl = document.getElementById('caffeine-trend-title');
+      const rangeSpanEl = document.getElementById('caffeine-trend-range-span');
+      const hoverReadoutEl = document.getElementById('caffeine-trend-hover-readout');
+
       if (sparkEl) {
-        const bars = [];
+        let totalDays = 90;
+        if (caffeineTrendRange === 'all') {
+          const allDates = caffeineLogs.map(x => x.date).filter(Boolean).sort();
+          if (allDates.length > 0) {
+            const firstParts = allDates[0].split('-').map(Number);
+            const firstDate = new Date(firstParts[0], firstParts[1] - 1, firstParts[2]);
+            const diffDays = Math.ceil((new Date() - firstDate) / (1000 * 60 * 60 * 24)) + 1;
+            totalDays = Math.max(14, diffDays);
+          }
+        } else {
+          totalDays = Number(caffeineTrendRange) || 90;
+        }
+
+        if (trendTitleEl) {
+          trendTitleEl.textContent = caffeineTrendRange === 'all'
+            ? `Intake Trend (All ${totalDays} Days)`
+            : `Intake Trend (Last ${totalDays} Days)`;
+        }
+
         let maxMg = 1500;
         let peakMg = 0;
+        let peakIso = '';
+        let activeInWindow = 0;
         const points = [];
-        for (let offset = 13; offset >= 0; offset--) {
+
+        for (let offset = totalDays - 1; offset >= 0; offset--) {
           const d = new Date();
           d.setDate(d.getDate() - offset);
           const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -4012,49 +4272,57 @@
             : 0;
           const mg = serves > 0 ? Math.round(serves * 250) : (rec ? Math.round(rec.mg || 0) : 0);
           if (mg > maxMg) maxMg = mg;
-          if (mg > peakMg) peakMg = mg;
-          points.push({ mg, isToday: offset === 0, isRecent: offset < 7 });
+          if (mg > peakMg) {
+            peakMg = mg;
+            peakIso = iso;
+          }
+          if (mg > 0) activeInWindow++;
+          points.push({ iso, mg, serves, isToday: offset === 0, isRecent: offset < 7 });
         }
-        points.forEach((pt, idx) => {
-          const h = pt.mg > 0 ? Math.max(5, Math.round((pt.mg / maxMg) * 30)) : 3;
-          const y = 33 - h;
-          const x = 2 + idx * 10;
-          const fill = pt.isToday ? '#e11d48' : (pt.mg === 0 ? 'var(--border-subtle)' : (pt.isRecent ? 'var(--accent-gold)' : '#cbb8a6'));
-          bars.push(`<rect x="${x}" y="${y}" width="6" height="${h}" rx="2" fill="${fill}"></rect>`);
+
+        const svgW = 600;
+        const svgH = 92;
+        const step = svgW / Math.max(1, points.length);
+        const barW = Math.max(2, Math.min(18, step * 0.72));
+        const targetY = Math.round(svgH - 4 - (1500 / maxMg) * (svgH - 12));
+
+        const targetLine = `<line x1="0" y1="${targetY}" x2="${svgW}" y2="${targetY}" stroke="#e11d48" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="4 3"></line>`;
+        const bars = points.map((pt, idx) => {
+          const h = pt.mg > 0 ? Math.max(6, Math.round((pt.mg / maxMg) * (svgH - 12))) : 3;
+          const y = svgH - 3 - h;
+          const x = (idx * step + (step - barW) / 2).toFixed(1);
+          const fill = pt.isToday
+            ? '#e11d48'
+            : (pt.mg === 0 ? 'var(--border-subtle)' : (pt.isRecent ? 'var(--accent-gold)' : 'var(--accent-espresso)'));
+          const safeTip = `${pt.iso}: ${pt.mg.toLocaleString()} mg (${pt.serves} × 4oz)`;
+          return `<rect x="${x}" y="${y}" width="${barW.toFixed(1)}" height="${h}" rx="2" fill="${fill}" style="cursor:pointer;" onmouseenter="document.getElementById('caffeine-trend-hover-readout').textContent='${safeTip}'" onclick="document.getElementById('caffeine-trend-hover-readout').textContent='${safeTip}'"><title>${safeTip}</title></rect>`;
         });
-        sparkEl.innerHTML = bars.join('');
+
+        sparkEl.innerHTML = targetLine + bars.join('');
+
         if (sparkSubEl) {
-          sparkSubEl.textContent = peakMg > 0 ? `14d peak: ${peakMg.toLocaleString()} mg (${(peakMg / 250).toFixed(1)} × 4oz)` : 'No logs in last 14 days';
+          sparkSubEl.textContent = peakMg > 0
+            ? `Peak: ${peakMg.toLocaleString()} mg (${(peakMg / 250).toFixed(1)} × 4oz on ${peakIso}) · ${activeInWindow} active days`
+            : `No logs in last ${totalDays} days`;
+        }
+        if (rangeSpanEl && points.length > 0) {
+          rangeSpanEl.textContent = `${points[0].iso} → ${points[points.length - 1].iso} · Dashed line = 1,500 mg target`;
+        }
+        if (hoverReadoutEl && peakMg > 0) {
+          hoverReadoutEl.textContent = `Peak day: ${peakIso} (${peakMg.toLocaleString()} mg)`;
         }
       }
 
+      const stats30 = calcWindowStats(30);
       sub.textContent = stats30.active > 0
-        ? `Source: ${todayItem.source || 'Apple Health'} · Auto-syncing daily intake`
+        ? `Source: ${todayItem.source || 'Apple Health'} · ${caffeineLogs.length} total days synced`
         : 'Ready for Apple Health Shortcut sync (POST /api/caffeine)';
-          const stats60 = calcWindowStats(60);
-      const stats90 = calcWindowStats(90);
-      const el60Val = document.getElementById('caffeine-60d-val');
-      const el60Sub = document.getElementById('caffeine-60d-sub');
-      const el90Val = document.getElementById('caffeine-90d-val');
-      const el90Sub = document.getElementById('caffeine-90d-sub');
 
-      if (el60Val) {
-        el60Val.textContent = stats60.daysLogged > 0 ? `${Math.round(stats60.avgMg).toLocaleString()} mg / day` : '—';
+      renderCaffeineHistoryLog();
+      if (typeof applyLatestCaffeineFallback === 'function') {
+        applyLatestCaffeineFallback();
       }
-      if (el60Sub) {
-        const shots60 = (stats60.avgMg / 250).toFixed(1);
-        el60Sub.textContent = stats60.daysLogged > 0 ? `${shots60} × 4oz/day (${stats60.daysLogged}d logged)` : '0 logged days';
-      }
-      if (el90Val) {
-        el90Val.textContent = stats90.daysLogged > 0 ? `${Math.round(stats90.avgMg).toLocaleString()} mg / day` : '—';
-      }
-      if (el90Sub) {
-        const shots90 = (stats90.avgMg / 250).toFixed(1);
-        el90Sub.textContent = stats90.daysLogged > 0 ? `${shots90} × 4oz/day (${stats90.daysLogged}d logged)` : '0 logged days';
-      }
-      applyLatestCaffeineFallback();
     }
-
     function toggleDarkRoast() {
       const isDark = document.body.classList.toggle('dark-roast');
       localStorage.setItem('coffee_tracker_dark_roast', isDark ? '1' : '0');
