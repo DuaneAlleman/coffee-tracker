@@ -4811,7 +4811,7 @@
             <div class="mini-stat">
               <span class="section-kicker">Highest Spend</span>
               <strong>${topSpendEntry ? `$${topSpendEntry[1].toFixed(2)}` : '—'}</strong>
-              <span>${topSpendEntry ? escapeHtml(topSpendEntry[0]) : '—'}</span>
+              <span>${topSpendEntry ? `${escapeHtml(topSpendEntry[0])} · ${roasterCounts[topSpendEntry[0]] || 0} bag${(roasterCounts[topSpendEntry[0]] || 0) === 1 ? '' : 's'}` : '—'}</span>
             </div>
             <div class="mini-stat">
               <span class="section-kicker">Best Value Bag</span>
