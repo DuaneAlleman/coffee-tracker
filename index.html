@@ -1759,6 +1759,178 @@
     .mini-stat strong { display: block; font-size: 0.96rem; margin-top: 2px; }
     .mini-stat span { font-size: 0.72rem; color: var(--text-secondary); }
 
+  
+    /* === Native App Experience Upgrade === */
+    body {
+      padding-bottom: 92px !important;
+    }
+
+    .app-bottom-dock {
+      position: fixed;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(500px, calc(100% - 24px));
+      background: rgba(38, 24, 16, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 26px;
+      padding: 6px 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      box-shadow: 0 14px 34px rgba(20, 10, 4, 0.35);
+      z-index: 900;
+    }
+    .dock-tab {
+      background: transparent;
+      border: none;
+      color: rgba(248, 237, 227, 0.65);
+      border-radius: 20px;
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .dock-tab svg {
+      width: 19px;
+      height: 19px;
+      stroke-width: 2.1;
+    }
+    .dock-tab.active {
+      background: linear-gradient(135deg, #c98a4b, #9e622b);
+      color: #fffaf5;
+      box-shadow: 0 4px 12px rgba(201, 138, 75, 0.38);
+    }
+
+    /* Rich Espresso Spotlight Card */
+    .spotlight-card.espresso-hero-card {
+      background: linear-gradient(145deg, #2d1a10 0%, #462919 55%, #341e12 100%);
+      color: #fdf6ef;
+      border: 1px solid rgba(226, 179, 127, 0.25);
+      box-shadow: 0 14px 30px rgba(34, 18, 9, 0.22);
+    }
+    .spotlight-card.espresso-hero-card .roaster-pill {
+      background: rgba(255, 255, 255, 0.14);
+      color: #f6d5b0;
+    }
+    .spotlight-card.espresso-hero-card .chip {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #f4e6d8;
+    }
+    .spotlight-card.espresso-hero-card .chip.attr {
+      background: rgba(46, 160, 92, 0.22);
+      border-color: rgba(111, 224, 155, 0.35);
+      color: #9ef0bd;
+    }
+    .spotlight-card.espresso-hero-card .hero-footer {
+      border-top-color: rgba(255, 255, 255, 0.12);
+    }
+    .spotlight-card.espresso-hero-card .section-kicker {
+      color: rgba(248, 237, 227, 0.65);
+    }
+
+    /* Compact Apple Health Radial Pulse Card */
+    .caff-pulse-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .radial-gauge {
+      width: 68px;
+      height: 68px;
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .radial-gauge svg {
+      transform: rotate(-90deg);
+      width: 68px;
+      height: 68px;
+    }
+    .radial-gauge-bg {
+      fill: none;
+      stroke: var(--border-subtle);
+      stroke-width: 6.5;
+    }
+    .radial-gauge-fill {
+      fill: none;
+      stroke: #e05252;
+      stroke-width: 6.5;
+      stroke-linecap: round;
+      stroke-dasharray: 175.9;
+      stroke-dashoffset: 175.9;
+      transition: stroke-dashoffset 0.5s ease;
+    }
+    .radial-gauge-center {
+      position: absolute;
+      text-align: center;
+      line-height: 1.05;
+    }
+    .radial-gauge-center strong {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+    .radial-gauge-center span {
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    /* 2x2 KPI Grid on Mobile */
+    @media (max-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+      }
+      .kpi-card {
+        padding: 12px !important;
+      }
+      .kpi-value {
+        font-size: 1.25rem !important;
+      }
+    }
+
+    /* Insights Page Cards */
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .insight-bar-row {
+      margin-bottom: 10px;
+    }
+    .insight-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .insight-bar-track {
+      height: 8px;
+      background: var(--bg-page);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+    .insight-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6f4528, #c98a4b);
+      border-radius: 999px;
+    }
+
   </style>
 </head>
 <body>
@@ -1965,10 +2137,15 @@
     <section class="caffeine-banner caffeine-bento" aria-label="Apple Health Daily Caffeine">
       <div class="caffeine-bento-top">
         <div class="caffeine-left">
-          <div class="health-heart-badge" title="Apple Health Caffeine Sync">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          <div class="radial-gauge" title="Apple Health Daily Caffeine Progress">
+            <svg viewBox="0 0 68 68">
+              <circle class="radial-gauge-bg" cx="34" cy="34" r="28"></circle>
+              <circle id="caffeine-radial-circle" class="radial-gauge-fill" cx="34" cy="34" r="28"></circle>
             </svg>
+            <div class="radial-gauge-center">
+              <strong id="caffeine-radial-pct">0%</strong>
+              <span>1,500mg</span>
+            </div>
           </div>
           <div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -2000,10 +2177,10 @@
 
     
       <!-- Current Active Bag Spotlight Card -->
-      <section class="spotlight-card" id="active-bag-spotlight" aria-label="Current Active Bag">
+      <section class="spotlight-card espresso-hero-card" id="active-bag-spotlight" aria-label="Current Active Bag">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <span class="section-kicker" style="color:#1b6b3a;">● Current Active Bag</span>
-          <span id="spotlight-date" style="font-size:0.76rem;font-weight:700;color:var(--text-muted);">—</span>
+          <span class="section-kicker" style="color:#7ce8a6;">● Current Active Bag</span>
+          <span id="spotlight-date" style="font-size:0.76rem;font-weight:700;color:rgba(248,237,227,0.75);">—</span>
         </div>
 
         <div class="active-hero">
@@ -2027,8 +2204,11 @@
         </div>
 
         <div class="hero-footer">
-          <span id="spotlight-dialin" style="font-size:0.78rem;color:var(--text-secondary);">—</span>
-          <button type="button" id="spotlight-details-btn" class="btn btn-secondary btn-sm">View Full Details →</button>
+          <span id="spotlight-dialin" style="font-size:0.78rem;color:rgba(248,237,227,0.85);">—</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="logQuickEspressoShot()" title="Log +1 4oz Espresso (250mg) from this bag">+1 Shot (250mg)</button>
+            <button type="button" id="spotlight-details-btn" class="btn btn-secondary btn-sm">Details →</button>
+          </div>
         </div>
       </section>
 
@@ -2163,6 +2343,30 @@
       </div>
       </section>
     </div><!-- /#page-caffeine -->
+
+    <div id="page-insights" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="showAppPage('overview')">← Back to Overview</button>
+        <span class="section-kicker">Roaster, Grind & Flavor Analytics</span>
+      </div>
+
+      <div class="insights-grid">
+        <section class="spotlight-card" style="margin-bottom:0;">
+          <div class="section-kicker" style="margin-bottom:10px;">Top Roasters by Bag Count</div>
+          <div id="insights-roasters-list">Loading...</div>
+        </section>
+
+        <section class="spotlight-card" style="margin-bottom:0;">
+          <div class="section-kicker" style="margin-bottom:10px;">Most Logged Flavor Notes</div>
+          <div id="insights-flavors-list">Loading...</div>
+        </section>
+
+        <section class="spotlight-card" style="margin-bottom:0;">
+          <div class="section-kicker" style="margin-bottom:10px;">Bean Certifications & Dial-In Sweet Spot</div>
+          <div id="insights-certs-summary">Loading...</div>
+        </section>
+      </div>
+    </div><!-- /#page-insights -->
   </main>
 
   <!-- Add / Edit Coffee Bag Modal -->
@@ -2486,6 +2690,38 @@
       </div>
     </div>
   </div>
+
+  
+  <!-- Floating Mobile/iPad Bottom Tab Dock -->
+  <nav class="app-bottom-dock" aria-label="Primary App Navigation">
+    <button type="button" id="dock-tab-overview" class="dock-tab active" onclick="showAppPage('overview')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      <span>Today</span>
+    </button>
+
+    <button type="button" id="dock-tab-bags" class="dock-tab" onclick="showAppPage('bags')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+      </svg>
+      <span>My Bags</span>
+    </button>
+
+    <button type="button" id="dock-tab-caffeine" class="dock-tab" onclick="showAppPage('caffeine')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+      </svg>
+      <span>Caffeine</span>
+    </button>
+
+    <button type="button" id="dock-tab-insights" class="dock-tab" onclick="showAppPage('insights')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+      </svg>
+      <span>Insights</span>
+    </button>
+  </nav>
 
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -3293,6 +3529,16 @@
         if (subEl) subEl.textContent = `Showing last logged day (${dateBadgeText}) · No entries yet today`;
       }
 
+      
+      const radialCircle = document.getElementById('caffeine-radial-circle');
+      const radialPct = document.getElementById('caffeine-radial-pct');
+      const pctVal = Math.min(100, Math.round((mg / 1500) * 100));
+      if (radialPct) radialPct.textContent = `${pctVal}%`;
+      if (radialCircle) {
+        const circumference = 175.9;
+        radialCircle.style.strokeDashoffset = (circumference - (pctVal / 100) * circumference).toFixed(1);
+      }
+
       const d7 = document.getElementById('caffeine-7d-val')?.textContent || '';
       const hintEl = document.getElementById('caffeine-mini-avg-hint');
       if (hintEl && d7 && d7 !== '—') {
@@ -4035,17 +4281,85 @@
     let activeSpotlightBagId = null;
 
     function showAppPage(page) {
-      const ov = document.getElementById('page-overview');
-      const bg = document.getElementById('page-bags');
-      const cf = document.getElementById('page-caffeine');
-      if (!ov || !bg) return;
-      ov.classList.toggle('hidden', page !== 'overview');
-      bg.classList.toggle('hidden', page !== 'bags');
-      if (cf) cf.classList.toggle('hidden', page !== 'caffeine');
+      const pages = ['overview', 'bags', 'caffeine', 'insights'];
+      pages.forEach(p => {
+        const el = document.getElementById('page-' + p);
+        if (el) el.classList.toggle('hidden', p !== page);
+        const tab = document.getElementById('dock-tab-' + p);
+        if (tab) tab.classList.toggle('active', p === page);
+      });
       if (page === 'bags') {
         setViewMode(localStorage.getItem(VIEW_MODE_KEY) || 'cards');
       }
+      if (page === 'insights' && typeof renderInsightsPage === 'function') {
+        renderInsightsPage();
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderInsightsPage() {
+      const roasterEl = document.getElementById('insights-roasters-list');
+      const flavorEl = document.getElementById('insights-flavors-list');
+      const certEl = document.getElementById('insights-certs-summary');
+      if (!roasterEl || !flavorEl || !certEl || !Array.isArray(entries)) return;
+
+      const roasterCounts = {};
+      const flavorCounts = {};
+      let singleOriginCount = 0;
+      let organicCount = 0;
+      let moldTestedCount = 0;
+      let grindSum = 0;
+      let grindCount = 0;
+
+      entries.forEach(item => {
+        const parts = typeof getCoffeeParts === 'function' ? getCoffeeParts(item) : { roaster: item.roaster || 'Unknown' };
+        const r = (parts.roaster || 'Unknown').trim();
+        roasterCounts[r] = (roasterCounts[r] || 0) + 1;
+
+        if (Array.isArray(item.flavorNotes)) {
+          item.flavorNotes.forEach(fn => {
+            const f = String(fn || '').trim();
+            if (f) flavorCounts[f] = (flavorCounts[f] || 0) + 1;
+          });
+        }
+        if (item.singleOrigin) singleOriginCount++;
+        if (item.organic) organicCount++;
+        if (item.moldPesticideTested) moldTestedCount++;
+        const g = parseFloat(item.grind);
+        if (!isNaN(g) && g > 0) {
+          grindSum += g;
+          grindCount++;
+        }
+      });
+
+      const topRoasters = Object.entries(roasterCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const maxR = topRoasters.length ? topRoasters[0][1] : 1;
+      roasterEl.innerHTML = topRoasters.length
+        ? topRoasters.map(([name, count]) => `
+            <div class="insight-bar-row">
+              <div class="insight-bar-meta"><span>${escapeHtml(name)}</span><span>${count} bag${count === 1 ? '' : 's'}</span></div>
+              <div class="insight-bar-track"><div class="insight-bar-fill" style="width:${Math.round((count / maxR) * 100)}%"></div></div>
+            </div>`).join('')
+        : '<span style="font-size:0.82rem;color:var(--text-muted);">No roasters logged yet.</span>';
+
+      const topFlavors = Object.entries(flavorCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const maxF = topFlavors.length ? topFlavors[0][1] : 1;
+      flavorEl.innerHTML = topFlavors.length
+        ? topFlavors.map(([name, count]) => `
+            <div class="insight-bar-row">
+              <div class="insight-bar-meta"><span>${escapeHtml(name)}</span><span>${count}×</span></div>
+              <div class="insight-bar-track"><div class="insight-bar-fill" style="width:${Math.round((count / maxF) * 100)}%"></div></div>
+            </div>`).join('')
+        : '<span style="font-size:0.82rem;color:var(--text-muted);">No flavor notes logged yet.</span>';
+
+      const avgGrind = grindCount ? (grindSum / grindCount).toFixed(1) : '—';
+      certEl.innerHTML = `
+        <div class="detail-grid" style="margin:0;">
+          <div class="mini-stat"><span class="section-kicker">Avg Dial-In Grind</span><strong>${avgGrind}</strong><span>De'Longhi Eletta Explore</span></div>
+          <div class="mini-stat"><span class="section-kicker">Single Origin</span><strong>${singleOriginCount} bags</strong><span>${entries.length ? Math.round((singleOriginCount / entries.length) * 100) : 0}% of rotation</span></div>
+          <div class="mini-stat"><span class="section-kicker">Organic Certified</span><strong>${organicCount} bags</strong><span>Clean sourcing</span></div>
+          <div class="mini-stat"><span class="section-kicker">Mold/Pesticide Tested</span><strong>${moldTestedCount} bags</strong><span>Lab verified</span></div>
+        </div>`;
     }
 
     function openActiveBagPhoto() {
@@ -4182,6 +4496,7 @@
 
     function renderAll() {
       updateOverviewSpotlight();
+      if (typeof renderInsightsPage === "function") renderInsightsPage();
       updateKPIs();
       updateFlavorFilterOptions();
       initFlavorPresets();
