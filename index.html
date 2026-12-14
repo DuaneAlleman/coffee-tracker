@@ -1931,6 +1931,112 @@
       border-radius: 999px;
     }
 
+  
+    /* === 4 KPI Cards Warm Duotone Gradients (Crema Light & Dark Roast) === */
+    .kpi-grid .kpi-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .kpi-grid .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+      opacity: 0.95;
+    }
+
+    /* 1. Total Bags Tracked - Warm Crema / Amber */
+    .kpi-grid .kpi-card:nth-child(1) {
+      background: linear-gradient(145deg, #ffffff 0%, #fdf4e7 58%, #f7e4c8 100%);
+      border-color: #e8cfa9;
+    }
+    .kpi-grid .kpi-card:nth-child(1)::before {
+      background: linear-gradient(90deg, #d9822b, #f2b46d);
+    }
+    .kpi-grid .kpi-card:nth-child(1) .kpi-icon {
+      background: rgba(217, 130, 43, 0.15);
+      color: #b56212;
+    }
+
+    /* 2. Total Coffee Tracked - Cool Slate / Roaster Blue */
+    .kpi-grid .kpi-card:nth-child(2) {
+      background: linear-gradient(145deg, #ffffff 0%, #f0f6fc 58%, #dfebf8 100%);
+      border-color: #c4d8ef;
+    }
+    .kpi-grid .kpi-card:nth-child(2)::before {
+      background: linear-gradient(90deg, #3b76b8, #72a8e3);
+    }
+    .kpi-grid .kpi-card:nth-child(2) .kpi-icon {
+      background: rgba(59, 118, 184, 0.15);
+      color: #295b94;
+    }
+
+    /* 3. Total Coffee Spend - Soft Sage / Emerald */
+    .kpi-grid .kpi-card:nth-child(3) {
+      background: linear-gradient(145deg, #ffffff 0%, #eef8f2 58%, #daf0e3 100%);
+      border-color: #bcdfcb;
+    }
+    .kpi-grid .kpi-card:nth-child(3)::before {
+      background: linear-gradient(90deg, #278a56, #5cc48d);
+    }
+    .kpi-grid .kpi-card:nth-child(3) .kpi-icon {
+      background: rgba(39, 138, 86, 0.15);
+      color: #1c6b42;
+    }
+
+    /* 4. Most Purchased Bag - Rich Honey / Gold */
+    .kpi-grid .kpi-card:nth-child(4) {
+      background: linear-gradient(145deg, #fffdf7 0%, #fcf1d6 58%, #f6e0ac 100%);
+      border-color: #e4c275;
+    }
+    .kpi-grid .kpi-card:nth-child(4)::before {
+      background: linear-gradient(90deg, #c68617, #eab54d);
+    }
+    .kpi-grid .kpi-card:nth-child(4) .kpi-icon {
+      background: rgba(198, 134, 23, 0.17);
+      color: #99630a;
+    }
+
+    /* Dark Roast Mode Variants */
+    body.dark-roast .kpi-grid .kpi-card:nth-child(1) {
+      background: linear-gradient(145deg, #241913 0%, #302016 62%, #3d2719 100%);
+      border-color: #543825;
+    }
+    body.dark-roast .kpi-grid .kpi-card:nth-child(1) .kpi-icon {
+      background: rgba(242, 180, 109, 0.18);
+      color: #f4be7e;
+    }
+
+    body.dark-roast .kpi-grid .kpi-card:nth-child(2) {
+      background: linear-gradient(145deg, #1b2028 0%, #202936 62%, #263345 100%);
+      border-color: #364963;
+    }
+    body.dark-roast .kpi-grid .kpi-card:nth-child(2) .kpi-icon {
+      background: rgba(114, 168, 227, 0.18);
+      color: #8bc0f7;
+    }
+
+    body.dark-roast .kpi-grid .kpi-card:nth-child(3) {
+      background: linear-gradient(145deg, #18231e 0%, #1e2f27 62%, #243b30 100%);
+      border-color: #335444;
+    }
+    body.dark-roast .kpi-grid .kpi-card:nth-child(3) .kpi-icon {
+      background: rgba(92, 196, 141, 0.18);
+      color: #79dba6;
+    }
+
+    body.dark-roast .kpi-grid .kpi-card:nth-child(4) {
+      background: linear-gradient(145deg, #262014 0%, #342b17 62%, #42351a 100%);
+      border-color: #5e4b24;
+    }
+    body.dark-roast .kpi-grid .kpi-card:nth-child(4) .kpi-icon {
+      background: rgba(234, 181, 77, 0.2);
+      color: #f2c464;
+    }
+
   </style>
 </head>
 <body>
