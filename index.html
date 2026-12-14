@@ -2370,6 +2370,47 @@
       border-color: rgba(244, 63, 94, 0.34);
     }
 
+  
+    /* 6. Weekly Coffee Consumption - Warm Honey / Golden Espresso */
+    #page-insights .insight-card-weekly {
+      background: linear-gradient(145deg, #fffdf7 0%, #fef9c3 58%, #fde68a 100%);
+      border-color: #fcd34d;
+    }
+    #page-insights .insight-card-weekly::before {
+      background: linear-gradient(90deg, #b45309, #f59e0b);
+    }
+    #page-insights .insight-card-weekly .section-kicker {
+      color: #92400e;
+    }
+    #page-insights .insight-card-weekly .insight-bar-fill {
+      background: linear-gradient(90deg, #b45309, #f59e0b);
+    }
+    #page-insights .insight-card-weekly .insight-count-pill {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+    #page-insights .insight-card-weekly .mini-stat {
+      background: rgba(255, 255, 255, 0.72);
+      border-color: #fde68a;
+    }
+    body.dark-roast #page-insights .insight-card-weekly {
+      background: linear-gradient(145deg, #261e10 0%, #362a14 62%, #473718 100%);
+      border-color: #785a22;
+    }
+    body.dark-roast #page-insights .insight-card-weekly .section-kicker {
+      color: #fcd34d;
+    }
+    body.dark-roast #page-insights .insight-card-weekly .insight-count-pill {
+      background: rgba(217, 119, 6, 0.25);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.38);
+    }
+    body.dark-roast #page-insights .insight-card-weekly .mini-stat {
+      background: rgba(24, 19, 10, 0.55);
+      border-color: #785a22;
+    }
+
   </style>
 </head>
 <body>
@@ -2850,6 +2891,14 @@
             <span id="insights-total-spend-pill" class="insight-count-pill">$0.00 Total</span>
           </div>
           <div id="insights-cost-summary">Loading...</div>
+        </section>
+
+        <section class="spotlight-card insight-card insight-card-weekly">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <span class="section-kicker">Weekly Coffee Consumption</span>
+            <span id="insights-weekly-badge" class="insight-count-pill">18g / Shot</span>
+          </div>
+          <div id="insights-weekly-summary">Loading...</div>
         </section>
 
         <section class="spotlight-card insight-card insight-card-flavors">
@@ -5099,7 +5148,117 @@
             </div>`).join('')
         : '<span style="font-size:0.82rem;color:var(--text-muted);">No flavor notes logged yet.</span>';
 
-      const avgGrind = grindCount ? (grindSum / grindCount).toFixed(1) : '—';
+      const weeklyEl = document.getElementById('insights-weekly-summary');
+      const weeklyBadgeEl = document.getElementById('insights-weekly-badge');
+      if (weeklyEl) {
+        const OZ_PER_SHOT = 18 / 28.3495; // 18g espresso dose = ~0.635 oz beans
+        const weekMap = new Map();
+
+        if (Array.isArray(caffeineLogs)) {
+          caffeineLogs.forEach(rec => {
+            if (!rec || !rec.date) return;
+            const parts = String(rec.date).split('-').map(Number);
+            if (parts.length !== 3 || parts.some(isNaN)) return;
+
+            const serves = rec.shots && rec.shots > 0
+              ? Math.round(rec.shots * 10) / 10
+              : Math.round(((rec.mg || 0) / 250) * 10) / 10;
+            if (serves <= 0) return;
+
+            // Group by Monday start of week (ISO local)
+            const d = new Date(parts[0], parts[1] - 1, parts[2]);
+            const dayIdx = (d.getDay() + 6) % 7; // Mon=0 .. Sun=6
+            const mon = new Date(d);
+            mon.setDate(d.getDate() - dayIdx);
+            const weekKey = `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, '0')}-${String(mon.getDate()).padStart(2, '0')}`;
+
+            if (!weekMap.has(weekKey)) {
+              const sun = new Date(mon);
+              sun.setDate(mon.getDate() + 6);
+              const fmt = dt => dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+              weekMap.set(weekKey, {
+                weekKey,
+                label: `${fmt(mon)} – ${fmt(sun)}`,
+                cups: 0,
+                days: 0
+              });
+            }
+            const wk = weekMap.get(weekKey);
+            wk.cups += serves;
+            wk.days += 1;
+          });
+        }
+
+        const weeks = Array.from(weekMap.values()).sort((a, b) => b.weekKey.localeCompare(a.weekKey));
+        if (weeks.length > 0) {
+          const totalCups = weeks.reduce((acc, w) => acc + w.cups, 0);
+          const totalOz = totalCups * OZ_PER_SHOT;
+          const totalLbs = totalOz / 16;
+          const totalBags12 = totalOz / 12;
+
+          // Exclude partial current week from weekly average if >1 week exists
+          const completeWeeks = weeks.length > 1 ? weeks.slice(1) : weeks;
+          const avgCupsWk = completeWeeks.reduce((acc, w) => acc + w.cups, 0) / completeWeeks.length;
+          const avgOzWk = avgCupsWk * OZ_PER_SHOT;
+          const avgLbsWk = avgOzWk / 16;
+          const avgBags12Wk = avgOzWk / 12;
+          const avgCupsDay = avgCupsWk / 7;
+
+          let peakWeek = weeks[0];
+          weeks.forEach(w => { if (w.cups > peakWeek.cups) peakWeek = w; });
+          const peakOz = peakWeek.cups * OZ_PER_SHOT;
+
+          if (weeklyBadgeEl) {
+            weeklyBadgeEl.textContent = `${weeks.length} Wk${weeks.length === 1 ? '' : 's'} Tracked`;
+          }
+
+          const recentWeeks = weeks.slice(0, 4);
+          const maxWeekCups = Math.max(...recentWeeks.map(w => w.cups), 1);
+
+          weeklyEl.innerHTML = `
+            <div class="detail-grid" style="margin:0 0 12px 0;">
+              <div class="mini-stat">
+                <span class="section-kicker">Weekly Weight</span>
+                <strong>${avgOzWk.toFixed(1)} oz / wk</strong>
+                <span>${avgLbsWk.toFixed(2)} lbs · ~${avgBags12Wk.toFixed(1)} bags (12oz)</span>
+              </div>
+              <div class="mini-stat">
+                <span class="section-kicker">Weekly Cups / Shots</span>
+                <strong>${avgCupsWk.toFixed(1)} cups / wk</strong>
+                <span>${avgCupsDay.toFixed(1)} × 4oz espressos / day</span>
+              </div>
+              <div class="mini-stat">
+                <span class="section-kicker">Peak Week</span>
+                <strong>${peakOz.toFixed(1)} oz / ${peakWeek.cups.toFixed(0)} cups</strong>
+                <span>${escapeHtml(peakWeek.label)}</span>
+              </div>
+              <div class="mini-stat">
+                <span class="section-kicker">Total Synced Volume</span>
+                <strong>${totalLbs.toFixed(1)} lbs (${totalOz.toFixed(0)} oz)</strong>
+                <span>${Math.round(totalCups)} cups · ${totalBags12.toFixed(1)} bags eq.</span>
+              </div>
+            </div>
+            <div class="section-kicker" style="margin-bottom:6px;font-size:0.65rem;">Recent Weeks Breakdown</div>
+            ${recentWeeks.map(w => {
+              const wOz = w.cups * OZ_PER_SHOT;
+              const wLbs = wOz / 16;
+              const wBags = wOz / 12;
+              const pct = Math.round((w.cups / maxWeekCups) * 100);
+              return `
+                <div class="insight-bar-row">
+                  <div class="insight-bar-meta">
+                    <span>${escapeHtml(w.label)} <span style="font-weight:500;color:var(--text-muted);font-size:0.72rem;">· ${wOz.toFixed(1)} oz (${wLbs.toFixed(2)} lb / ${wBags.toFixed(1)} bags)</span></span>
+                    <span class="insight-count-pill">${w.cups.toFixed(0)} cups</span>
+                  </div>
+                  <div class="insight-bar-track"><div class="insight-bar-fill" style="width:${pct}%"></div></div>
+                </div>`;
+            }).join('')}`;
+        } else {
+          weeklyEl.innerHTML = '<span style="font-size:0.82rem;color:var(--text-muted);">No synced caffeine history yet to calculate weekly consumption.</span>';
+        }
+      }
+
+            const avgGrind = grindCount ? (grindSum / grindCount).toFixed(1) : '—';
       certEl.innerHTML = `
         <div class="detail-grid" style="margin:0;">
           <div class="mini-stat"><span class="section-kicker">Avg Dial-In Grind</span><strong>${avgGrind}</strong><span>De'Longhi Eletta Explore</span></div>
