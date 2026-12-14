@@ -2433,6 +2433,18 @@
         <div class="caffeine-bento-box">
           <div class="caffeine-avg-label">Last 30 Days Avg</div>
           <div id="caffeine-30d-val" class="caffeine-avg-val">—</div>
+
+        <div class="caffeine-bento-box">
+          <div class="caffeine-avg-label">Last 60 Days Trend Avg</div>
+          <div id="caffeine-60d-val" class="caffeine-avg-val">—</div>
+          <div id="caffeine-60d-sub" class="caffeine-avg-sub">0 logged days</div>
+        </div>
+
+        <div class="caffeine-bento-box">
+          <div class="caffeine-avg-label">Last 90 Days Trend Avg</div>
+          <div id="caffeine-90d-val" class="caffeine-avg-val">—</div>
+          <div id="caffeine-90d-sub" class="caffeine-avg-sub">0 logged days</div>
+        </div>
           <div id="caffeine-30d-sub" class="caffeine-avg-sub">0 logged days</div>
         </div>
 
@@ -3783,7 +3795,28 @@
       sub.textContent = stats30.active > 0
         ? `Source: ${todayItem.source || 'Apple Health'} · Auto-syncing daily intake`
         : 'Ready for Apple Health Shortcut sync (POST /api/caffeine)';
-          applyLatestCaffeineFallback();
+          const stats60 = calcWindowStats(60);
+      const stats90 = calcWindowStats(90);
+      const el60Val = document.getElementById('caffeine-60d-val');
+      const el60Sub = document.getElementById('caffeine-60d-sub');
+      const el90Val = document.getElementById('caffeine-90d-val');
+      const el90Sub = document.getElementById('caffeine-90d-sub');
+
+      if (el60Val) {
+        el60Val.textContent = stats60.daysLogged > 0 ? `${Math.round(stats60.avgMg).toLocaleString()} mg / day` : '—';
+      }
+      if (el60Sub) {
+        const shots60 = (stats60.avgMg / 250).toFixed(1);
+        el60Sub.textContent = stats60.daysLogged > 0 ? `${shots60} × 4oz/day (${stats60.daysLogged}d logged)` : '0 logged days';
+      }
+      if (el90Val) {
+        el90Val.textContent = stats90.daysLogged > 0 ? `${Math.round(stats90.avgMg).toLocaleString()} mg / day` : '—';
+      }
+      if (el90Sub) {
+        const shots90 = (stats90.avgMg / 250).toFixed(1);
+        el90Sub.textContent = stats90.daysLogged > 0 ? `${shots90} × 4oz/day (${stats90.daysLogged}d logged)` : '0 logged days';
+      }
+      applyLatestCaffeineFallback();
     }
 
     function toggleDarkRoast() {
