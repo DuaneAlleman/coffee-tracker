@@ -16,3 +16,31 @@ A lightweight, self-hosted Node.js web application for tracking espresso beans, 
    ```bash
    git clone [https://github.com/DuaneAlleman/coffee-tracker.git](https://github.com/DuaneAlleman/coffee-tracker.git)
    cd coffee-tracker
+   
+2. Initialize your local data files (if not already present):
+mkdir -p data
+echo "[]" > data/coffee-data.json
+echo "[]" > data/caffeine-data.json
+
+3. Start the server:
+ Bash
+node server.js
+
+4. Open the dashboard in your browser:
+http://localhost:8088
+
+Apple Health Shortcut Integration
+To sync caffeine logs from an iPhone or iPad, create an iOS Shortcut that loops over Health Samples (Caffeine) and sends a POST request to http://<SERVER-IP>:8088/api/caffeine with a JSON body:
+
+{
+  "date": "2026-12-13",
+  "mg": 1000,
+  "shots": 4,
+  "source": "Apple Health"
+}
+
+Tip: For bulk historical imports (e.g., 90+ days), enable Settings → Apps → Shortcuts → Advanced → Allow Sharing Large Amounts of Data on iOS.
+
+
+
+
