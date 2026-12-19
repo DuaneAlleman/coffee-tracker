@@ -10,7 +10,7 @@ A lightweight, self-hosted Node.js web application for tracking espresso beans, 
 
 ## Quick Start (Docker / Node.js)
 1. Clone the repository:
-   git clone https://github.com/<YOUR-USERNAME>/coffee-tracker.git
+   git clone https://github.com/DuaneAlleman/coffee-tracker.git
    cd coffee-tracker
 2. Install dependencies and start:
    npm install
