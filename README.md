@@ -15,7 +15,7 @@ A lightweight, self-hosted Node.js web application for tracking espresso beans, 
 1. Clone the repository:
 
 ```bash
-git clone [https://github.com/DuaneAlleman/coffee-tracker.git](https://github.com/DuaneAlleman/coffee-tracker.git)
+git clone https://github.com/DuaneAlleman/coffee-tracker.git
 cd coffee-tracker
 ```
 
