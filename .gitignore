@@ -1,2 +1,19 @@
-*.py
+# Personal data & local state
+data/
+*.json
+!package.json
+!package-lock.json
+
+# Dependencies & logs
+node_modules/
+npm-debug.log*
+*.log
+
+# Environment variables & secrets
+.env
+.env.*
+
+# Local backup scripts/snapshots & OS junk
+ct-backups/
+*.bak
 .DS_Store
