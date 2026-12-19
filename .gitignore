@@ -17,3 +17,10 @@ npm-debug.log*
 ct-backups/
 *.bak
 .DS_Store
+
+# Local mockups & one-off scripts
+*.mockup
+*.bak2
+apply_layout.py
+fix_layout.py
+update_new_bag.py
